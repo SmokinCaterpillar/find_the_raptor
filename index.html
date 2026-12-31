@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Wo steckt der Raptor?</title>
-<meta name="claude:search" content="Augmented-Reality-Suchspiel für Kinder: Mit eingeschalteter Handykamera folgt man kleinen Raptor-Fußspuren auf dem eigenen Fußboden, findet flauschige Baby-Velociraptoren in einem Zimmer oder nach einem Rundgang in der ganzen Wohnung und fängt sie im Kreis in der Bildmitte. Fünf Raptoren, Fang-Fotos, Geräusche aus der richtigen Richtung, dazu ein 3D-Kinderzimmer zum Spielen ohne Kamera. Auch: Dino-Spiel, AR-Dinosaurier, Raptor fangen.">
+<meta name="claude:search" content="Augmented-Reality-Suchspiel für Kinder: Mit eingeschalteter Handykamera folgt man kleinen Raptor-Fußspuren auf dem eigenen Fußboden, findet flauschige Baby-Velociraptoren in einem Zimmer oder nach einem Rundgang in der ganzen Wohnung und fängt sie im Kreis in der Bildmitte. Fünf Level mit Raptoren und fliegenden Microraptoren, Fang-Fotos, Geräusche aus der richtigen Richtung, dazu ein 3D-Kinderzimmer zum Spielen ohne Kamera. Auch: Dino-Spiel, AR-Dinosaurier, Raptor fangen.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;700;800&display=swap">
 <style>
@@ -27,13 +27,14 @@ h1,h2,p{margin:0}svg{display:block;fill:currentColor}[hidden]{display:none!impor
 #titel h1{font:800 clamp(44px,13.4vw,84px)/.94 var(--sf);color:var(--ei);text-shadow:0 4px 0 var(--erde),3px 0 0 var(--erde),-3px 0 0 var(--erde),0 -3px 0 var(--erde),2px 3px 0 var(--erde),-2px 3px 0 var(--erde),2px -2px 0 var(--erde),-2px -2px 0 var(--erde);text-wrap:balance;max-width:9em}
 .brett{pointer-events:auto;width:min(430px,100%);background:var(--ei);border-radius:30px;padding:20px 20px 16px;display:grid;gap:12px;justify-items:stretch;box-shadow:0 14px 40px rgba(20,10,4,.35)}
 .brett p{font-size:17px;line-height:1.35}#titel .brett small{font-size:13px}.brett small{font-size:14px;line-height:1.35;color:#6b5138}.brett a{color:inherit}
+#tLevel{display:flex;gap:6px;align-items:center;justify-content:center;font:800 19px/1 var(--sf)}#tLevel button{flex:0 1 44px;aspect-ratio:1;border-radius:50%;background:#f3dfb6;padding-top:3px}#tLevel button[aria-pressed=true]{background:var(--erde);color:var(--ei)}#tLevel button:disabled{opacity:.35}
 #tApp ol{margin:0;padding-left:24px;text-align:left;font-size:17px;line-height:1.35;display:grid;gap:4px}
 @media(max-height:700px) and (max-aspect-ratio:1/1){#titel{padding:18px 12px 10px;overflow:auto}#titel h1{font-size:40px}.brett{padding:14px 16px 10px;gap:8px}.brett>div{gap:8px!important}.brett .knopf{min-height:54px;font-size:22px}.brett .zwei{min-height:44px}}
-@media(max-height:520px) and (min-aspect-ratio:1/1){#titel{flex-direction:row;align-items:flex-end;text-align:left;gap:16px}#titel h1{font-size:42px;align-self:flex-start}.brett{width:360px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#titel{flex-direction:row;align-items:flex-start;text-align:left;gap:16px;overflow:auto;padding-top:14px}#titel h1{font-size:min(42px,6vw)}.brett{width:360px}#titel .brett{flex:none;width:min(360px,58vw);margin-top:auto;padding:14px 18px 10px;gap:8px}#titel .brett>div{gap:8px!important}#titel .knopf{min-height:54px}}
 </style>
 <section id="titel"><h1>Wo steckt der Raptor?</h1>
  <div class="brett">
-  <div id="tStart" style="display:grid;gap:12px"><p id="tText">Fünf kleine Raptoren sind ausgebüxt. Wo wollt ihr sie suchen?</p><button id="bWohn" class="knopf">Ganze Wohnung</button><button id="bLos" class="zwei">Nur ein Zimmer</button><button id="bOhne" class="zwei">Ohne Kamera spielen</button></div>
+  <div id="tStart" style="display:grid;gap:12px"><p id="tText">Fünf kleine Raptoren sind ausgebüxt. Wo wollt ihr sie suchen?</p><div id="tLevel" role="group" aria-label="Level" hidden></div><button id="bWohn" class="knopf">Ganze Wohnung</button><button id="bLos" class="zwei">Nur ein Zimmer</button><button id="bOhne" class="zwei">Ohne Kamera spielen</button></div>
   <div id="tApp" style="display:grid;gap:12px" hidden><p><b id="tGrund">Hier in der App geht die Kamera leider nicht.</b> So klappt es:</p><ol><li>Link kopieren</li><li>Safari oder Chrome öffnen</li><li>Link oben einfügen und Kamera erlauben</li></ol><button id="bLink" class="knopf">Link kopieren</button><button id="bNeu" class="zwei" hidden>Noch einmal versuchen</button><a id="aLink" target="_blank" rel="noopener" style="font-size:14px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text"></a><button id="bOhne2" class="zwei">Ohne Kamera spielen</button></div>
   <small>Beim Suchen auch auf den Weg schauen. Das Kamerabild bleibt auf eurem Handy.<br>Raumerkennung: <a href="https://github.com/8thwall/engine/blob/main/LICENSE" target="_blank" rel="noopener">8th Wall © 2026 Niantic Spatial, Inc., Lizenz und Haftungsausschluss</a><br><span id="version"></span></small>
  </div></section>
@@ -80,14 +81,14 @@ h1,h2,p{margin:0}svg{display:block;fill:currentColor}[hidden]{display:none!impor
 #karte{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(43,26,16,.38);overflow:auto;touch-action:pan-y}#karte>div{width:min(400px,100%);display:grid;gap:14px;justify-items:center;text-align:center;margin:auto}
 .foto{background:#fff;padding:12px 12px 8px;border-radius:5px;box-shadow:0 12px 34px rgba(20,10,4,.45);transform:rotate(-2.200deg);width:min(300px,78vw,38vh);animation:rein .5s cubic-bezier(.2,1.500,.5,1)}@keyframes rein{from{transform:translateY(60px) rotate(7deg) scale(.7);opacity:0}}
 .foto img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#ddd;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}.foto b{display:block;font:800 30px/1.15 var(--sf);padding-top:8px}
-#karte .brett{padding:18px 20px;gap:12px}#kGross{gap:10px!important}#kGross .brett{grid-template-columns:1fr 1fr;padding:14px 16px;gap:10px}#kGross .knopf{grid-column:1/-1;min-height:56px}#kGross .zwei{padding:10px 8px 7px;font-size:16px}#bNeuEi[hidden]+.zwei{grid-column:1/-1}#kGross h2,#kEier h2{font:800 40px/1 var(--sf);color:var(--ei);text-shadow:0 3px 0 var(--erde),2px 0 0 var(--erde),-2px 0 0 var(--erde),0 -2px 0 var(--erde)}
+#karte .brett{padding:18px 20px;gap:12px}#kGross{gap:10px!important}#kGross .brett{display:flex;flex-wrap:wrap;padding:14px 16px;gap:10px}#kGross .knopf{flex:1 1 100%;min-height:56px}#kGross .zwei{flex:1 1 40%;padding:10px 8px 7px;font-size:16px}#kGross h2,#kEier h2{font:800 40px/1 var(--sf);color:var(--ei);text-shadow:0 3px 0 var(--erde),2px 0 0 var(--erde),-2px 0 0 var(--erde),0 -2px 0 var(--erde)}
 #album{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px}#album .foto{width:min(126px,14.500vh);padding:7px 7px 3px}#album .foto:nth-child(even){transform:rotate(2.500deg)}#album .foto b{font-size:17px;padding-top:5px}
-@media(max-height:520px) and (min-aspect-ratio:1/1){#karte>div{width:auto;grid-auto-flow:column;align-items:center}.foto{width:200px}.brett{width:330px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#karte>div{width:auto;grid-auto-flow:column;align-items:center}.foto{width:200px}.brett{width:330px}#karte>#kGross{grid-auto-flow:row;grid-template-columns:minmax(0,1fr) 250px;width:min(720px,100%)}#kGross h2{font-size:30px}#album .foto{width:72px;padding:4px 4px 2px}#album .foto b{font-size:14px;padding-top:3px}#kGross .brett{width:auto;grid-column:2;grid-row:1/3}}
 </style>
 <section id="karte" hidden>
  <div id="kFang"><div class="foto"><img id="kBild" alt=""><b id="kName"></b></div><div class="brett"><p id="kText"></p><button id="bNaechst" class="knopf">Nächsten suchen</button><small id="kWeiter">Handy weitergeben, die Nächste ist dran! Foto lange drücken zum Sichern.</small></div></div>
  <div id="kEier" hidden><h2><span id="eZahl">5</span> Eier sind versteckt</h2><div class="brett"><p id="eText"></p><button id="bSuch" class="knopf">Raptoren schlüpfen</button></div></div>
- <div id="kGross" hidden><h2>Alle fünf sind wieder da!</h2><div id="album"></div><div class="brett"><button id="bNochmal" class="knopf">Noch einmal spielen</button><button id="bNeuEi" class="zwei" hidden>Neuer Rundgang</button><button id="bEnde" class="zwei">Zum Anfang</button></div></div>
+ <div id="kGross" hidden><h2 id="kTitel"></h2><div id="album"></div><div class="brett"><button id="bLevel" class="knopf"></button><button id="bNochmal" class="zwei">Noch einmal spielen</button><button id="bNeuEi" class="zwei" hidden>Neuer Rundgang</button><button id="bEnde" class="zwei">Zum Anfang</button></div></div>
 </section>
 
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -171,10 +172,21 @@ let _fgeo,_ftex;
 const federTex=()=>_ftex||(_ftex=leinwand(64,256,(c,w,h)=>{const q=zufall(5);c.clearRect(0,0,w,h);for(let i=0;i<230;i++){const y=h*.03+i/230*h*.86,b=Math.sin(Math.pow(i/230,.62)*Math.PI)*w*.47+2;for(const s of [-1,1]){const g=190+q()*65|0;c.strokeStyle=`rgba(${g},${g},${g},.95)`;c.lineWidth=1.7;c.beginPath();c.moveTo(w/2,y+9);c.quadraticCurveTo(w/2+s*b*.6,y+5,w/2+s*b*(.86+q()*.14),y-9+q()*4);c.stroke()}}c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(w/2,8);c.lineTo(w/2,h);c.stroke()}));
 const federGeo=()=>{if(_fgeo)return _fgeo;const g=new THREE.PlaneGeometry(.26,1,2,6),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+.5,x=p.getX(i);p.setY(i,y);p.setZ(i,-y*y*.28+Math.abs(x)*.28)}g.computeVertexNormals();return _fgeo=g};
 
+// Viele Federn in einem Netz: Einzeln waeren es bei vier Fluegeln ueber 70 Zeichenbefehle. Je Feder: Ansatz, Richtung, Laenge
+function faecherGeo(nor,l){const f=federGeo(),n=f.attributes.position.count,g=new THREE.BufferGeometry(),P=new Float32Array(l.length*n*3),N=P.slice(),U=new Float32Array(l.length*n*2),I=[],m=new THREE.Matrix4(),v=new V3();
+ l.forEach(([p,d,s],i)=>{const y=new V3(...d).normalize(),z=nor.clone(),x=y.clone().cross(z);m.makeBasis(x,y,z);for(let k=0;k<n;k++){const o=i*n+k;v.fromBufferAttribute(f.attributes.position,k).multiplyScalar(s).applyMatrix4(m);P.set([v.x+p[0],v.y+p[1],v.z+p[2]],o*3);v.fromBufferAttribute(f.attributes.normal,k).applyMatrix4(m);N.set([v.x,v.y,v.z],o*3);U.set([f.attributes.uv.getX(k),f.attributes.uv.getY(k)],o*2)}for(const k of f.index.array)I.push(i*n+k)});
+ g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(I);return g}
+// Fluegel eines Microraptors in Ruhelage der Knochen. s: 1 links, -1 rechts. arm: Richtung Schulter zu Hand
+const ARM=[.5,-.86,.1],HAND=.33;let _fluegel={};
+function fluegelGeo(s){if(_fluegel[s])return _fluegel[s];const e=new V3(0,ARM[1],ARM[2]).normalize(),h=new V3(0,-e.z,e.y),nor=new V3(s,0,0),an=(t,q=0)=>[ARM[0]*s*t*HAND+q*s,e.y*t*HAND,e.z*t*HAND],ri=w=>{const v=h.clone().multiplyScalar(Math.cos(w)).addScaledVector(e,Math.sin(w));return [0,v.y,v.z]},reihe=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1)));
+ return _fluegel[s]={arm:faecherGeo(nor,reihe(8,t=>[an(t),ri(-.05+t*.5),.62+.22*t])),deck:faecherGeo(nor,reihe(9,t=>[an(t*1.05,.02),ri(.05+t*.75),.34+.06*t])),
+  hand:faecherGeo(nor,reihe(9,t=>[[0,e.y*t*.06,e.z*t*.06],ri(.5+t*.95),.86+.34*Math.sin(t*2.4)])),
+  bein:faecherGeo(new V3(0,0,-1),reihe(7,t=>[[0,-.02-.17*(1-t),.02],[s*Math.sin(.1+t*1.25),-Math.cos(.1+t*1.25),0],.52-.12*t]))}}
+
 let _lid;const augTex=()=>leinwand(256,128,c=>{c.fillStyle='#2a1a10';c.fillRect(0,0,256,128);const g=c.createRadialGradient(64,64,4,64,64,56);g.addColorStop(0,'#7a3f0a');g.addColorStop(.55,'#f0a52a');g.addColorStop(.85,'#b5620e');g.addColorStop(1,'#2a1a10');c.fillStyle=g;c.fillRect(4,6,120,116);c.fillStyle='#050302';c.beginPath();c.ellipse(64,64,17,30,0,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(56,42,6,8,0,0,TAU);c.fill()});
 let _at;
 class Raptor{
- constructor({ruecken='#a86a3c',bauch='#ead2a8',streif='#4a2a18',feder='#e2703a',hoehe=.42}={}){
+ constructor({ruecken='#a86a3c',bauch='#ead2a8',streif='#4a2a18',feder='#e2703a',hoehe=.42,fliegt=false}={}){
   const M=MODELL,col=h=>({value:new THREE.Color(h)});
   this.F={uRuecken:col(ruecken),uBauch:col(bauch),uStreif:col(streif),uWehen:{value:0}};
   this.g=new THREE.Group();this.in=new THREE.Group();this.g.add(this.in);this.b={};const bs=[];
@@ -190,27 +202,30 @@ class Raptor{
   for(const x of [1,-1]){const h=this.b[a.b].userData.h,p=new THREE.Group(),R=a.r*1.95;p.position.set((a.p[0]-.017)*x-h[0],a.p[1]-h[1]+.012,a.p[2]-h[2]+.012);p.rotation.y=x*Math.PI/2-x*.62;p.scale.setScalar(R);
    const e=new THREE.Mesh(eg,em);p.add(e);const l=new THREE.Mesh(_lid,lm);l.rotation.x=-.5;p.add(l);this.lid.push(l);this.b[a.b].add(p)}
   // Federn
-  const fm=new THREE.MeshStandardMaterial({map:federTex(),color:feder,alphaTest:.35,side:THREE.DoubleSide,roughness:.75,emissive:new THREE.Color(feder).multiplyScalar(.10)}),fd=fm.clone();fd.color.set(streif).lerp(new THREE.Color(feder),.35);
+  const fm=new THREE.MeshStandardMaterial({map:federTex(),color:feder,alphaTest:.35,side:THREE.DoubleSide,roughness:.75,emissive:new THREE.Color(feder).multiplyScalar(fliegt?.32:.10)}),fd=fm.clone();fd.color.set(streif).lerp(new THREE.Color(feder),.35);
   const F=(bone,p,r,l,m=fm)=>{const f=new THREE.Mesh(federGeo(),m);f.position.set(...p);f.rotation.set(...r,'YXZ');f.scale.setScalar(l);f.castShadow=true;this.b[bone].add(f);return f};
   this.schopf=[];for(let i=0;i<7;i++){const s=(i-3)/3;this.schopf.push(F('kopf',[s*.034,.082-Math.abs(s)*.012,.055-Math.abs(s)*.03],[-1.02-Math.abs(s)*.12,-s*.55,0],.21-.05*Math.abs(s),i%2?fd:fm))}
-  this.faecher=[];for(let i=0;i<9;i++){const s=(i-4)/4;this.faecher.push(F('schwanz3',[s*.012,.02,-.10],[-1.5,-s*.62,0],.34-.07*Math.abs(s),i%2?fd:fm))}
-  for(const [k,x] of [['L',1],['R',-1]])for(let i=0;i<4;i++)F('v1_'+k,[.045*x,-.11-i*.03,.045+i*.012],[-2.0-i*.10,x*(.55+i*.12),0],.23-.02*i,i%2?fd:fm);
+  this.faecher=[];for(let i=0;i<9;i++){const s=(i-4)/4;this.faecher.push(F('schwanz3',[s*.012,.02,-.10],[-1.5,-s*.62,0],(.34-.07*Math.abs(s))*(fliegt?1.5:1),i%2?fd:fm))}
+  this.fliegt=fliegt;this.hand=[];this.kraft=0;this.fp=0;this.neig=0;this.steil=0;
+  if(fliegt)for(const [k,s] of [['L',1],['R',-1]]){const G=fluegelGeo(s),n=(g,m,an)=>{const o=new THREE.Mesh(g,m);o.castShadow=true;an.add(o)},a=this.b['v1_'+k],h=new THREE.Group();h.position.set(ARM[0]*s*HAND,new V3(0,ARM[1],ARM[2]).normalize().y*HAND,new V3(0,ARM[1],ARM[2]).normalize().z*HAND);a.add(h);this.hand.push(h);n(G.arm,fm,a);n(G.deck,fd,a);n(G.hand,fm,h);n(G.bein,fm,this.b['h3_'+k])}
+  else for(const [k,x] of [['L',1],['R',-1]])for(let i=0;i<4;i++)F('v1_'+k,[.045*x,-.11-i*.03,.045+i*.012],[-2.0-i*.10,x*(.55+i*.12),0],.23-.02*i,i%2?fd:fm);
   this.gr=hoehe/1.42;this.in.scale.setScalar(this.gr);this.ph=Math.random()*6;this.s0=Math.random()*6;this.T=0;this.zw=2;this.freu=0;this.schnueff=0;this.blick=new V3(0,0,1);this.by=0;this.bx=0;this.kopfNeig=0;this.v=0;this.maul=0;this.duck=0}
  // mitte: Punkt, der gefangen werden muss (Brusthoehe)
  mitte(o){return o.set(0,.95*this.gr,.18*this.gr).applyEuler(this.g.rotation).add(this.g.position)}
  tick(dt,v,ziel){
   const B=this.b,T=this.T+=dt;this.F.uWehen.value=T*2.2+this.ph;this.v+=(v-this.v)*Math.min(1,dt*8);v=this.v;
-  const L=1.25*this.gr;this.ph+=dt*v/L*4.2;const A=klemm(v/.5,0,1)*.62,K=A*1.5,p=this.ph,duck=this.duck;
+  const L=1.25*this.gr;this.ph+=dt*v/L*4.2;const A=this.fliegt?0:klemm(v/.5,0,1)*.62,K=A*1.5,p=this.ph,duck=this.duck;
   for(const [k,q] of [['L',0],['R',Math.PI]]){const S=Math.sin(p+q),Q=Math.max(0,Math.cos(p+q));
    B['h1_'+k].rotation.x=-S*A-duck*.62;B['h2_'+k].rotation.x=Q*K*.9+duck*1.25;B['h3_'+k].rotation.x=-Q*K*.7+S*A*.4-duck*1.0;B['h4_'+k].rotation.x=S*A*.6-Q*K*.2+duck*.37;
    B['v1_'+k].rotation.set(Math.sin(p*2)*.1-.12-this.freu*(.5+.5*Math.sin(T*22)),0,(k==='L'?1:-1)*this.freu*.7)}
   const l=B.leib,atem=Math.sin(T*2.6+this.s0);l.scale.set(1+atem*.014,1+atem*.016,1);
-  const hopp=this.freu>0?Math.abs(Math.sin(T*8.5))*.42*this.freu:0;this.hopp=hopp*this.gr;
+  const hopp=this.freu>0&&!this.fliegt?Math.abs(Math.sin(T*8.5))*.42*this.freu:0;this.hopp=hopp*this.gr;
   l.position.y=l.userData.p.y+Math.abs(Math.sin(p))*A*.07-duck*.27;this.in.position.y=this.hopp;
   l.rotation.set(-A*.10-this.freu*.22+this.schnueff*.34+Math.sin(T*1.1)*.008,0,Math.sin(p)*A*.07);
   for(let i=0;i<4;i++)B['schwanz'+i].rotation.set(.06*(i>0)+Math.sin(T*.9-i*.5)*.03+this.freu*.10-duck*.05-this.schnueff*.05,Math.sin(T*(1.5+this.freu*7)-i*.6+this.s0)*(.13+.16*this.freu)+Math.sin(p-i*.5)*A*.2,0);
+  if(this.fliegt)this.flug(dt,v);
   // Blick zum Ziel
-  let y=0,x=0;if(ziel){const d=_v.copy(ziel).sub(this.g.position);d.y-=1.2*this.gr;y=klemm(winkel(Math.atan2(d.x,d.z)-this.g.rotation.y),-1.35,1.35);x=klemm(-Math.atan2(d.y,Math.hypot(d.x,d.z)),-.95,.4)}
+  let y=0,x=0;if(ziel){const d=_v.copy(ziel).sub(this.g.position);d.y-=1.2*this.gr;y=klemm(winkel(Math.atan2(d.x,d.z)-this.g.rotation.y),-1.35,1.35);x=klemm(-Math.atan2(d.y,Math.hypot(d.x,d.z))+(this.fliegt?this.steil:0),-.95,this.fliegt?1.4:.4)}
   else{y=Math.sin(T*.7+this.s0)*.7+Math.sin(T*.31)*.3;x=Math.sin(T*.5)*.12}
   const e=1-Math.exp(-dt*7);this.by+=(y-this.by)*e;this.bx+=(x-this.bx)*e;const sn=this.schnueff;
   B.hals0.rotation.set(this.bx*.42*(1-sn)+sn*.75+Math.sin(p*2)*A*.05+l.rotation.x*-.6*(1-sn),this.by*.45,0);
@@ -220,6 +235,12 @@ class Raptor{
   this.schopf.forEach((f,i)=>{f.rotation.x=-1.02-Math.abs(i-3)*.04+.55*Math.max(this.freu,ziel?.35:0)+Math.sin(T*3+i)*.03});
   this.faecher.forEach((f,i)=>{f.rotation.y=-(i-4)/4*(.62+.45*this.freu)});
   this.zw-=dt;if(this.zw<-.16)this.zw=1.5+Math.random()*3.5;const zu=this.zw<0?Math.sin((-this.zw)/.16*Math.PI):0;for(const q of this.lid)q.rotation.x=-.62+zu*1.5+this.freu*.35}
+ // Arme werden Fluegel, die Beine strecken sich nach hinten. Im Kreis gleitet er zwischendurch, auf der Stelle muss er schlagen
+ flug(dt,v){const B=this.b,T=this.T,e=Math.min(1,dt*4),steht=1-stufe(.08,.3,v),k=this.freu>0||v>.8?1:Math.max(steht*.8,.15+.6*stufe(-.1,.4,Math.sin(T*1.1+this.s0)));this.kraft+=(k-this.kraft)*e;this.steil+=(Math.max(steht*.45,this.freu*.6)-this.steil)*e;
+  const K=this.kraft,p=this.fp+=dt*(7+11*K),f=Math.sin(p)*K,n=Math.sin(p-1)*K,l=B.leib;
+  for(const [k,s,i] of [['L',1,0],['R',-1,1]]){B['v1_'+k].rotation.set(.1+Math.cos(p)*.14*K,0,s*(1.48+f*.62));this.hand[i].rotation.z=s*(.22+n*.5);
+   B['h1_'+k].rotation.set(1.05-this.steil*.5,0,s*.3);B['h2_'+k].rotation.x=-.5;B['h3_'+k].rotation.x=.95;B['h4_'+k].rotation.x=.75}
+  l.position.y=l.userData.p.y;l.rotation.set(-this.steil,0,this.neig);this.in.position.y=-n*.09*this.gr}
  fellStufe(n){this.fell.forEach((s,i)=>s.visible=((i+1)*n/LAGEN|0)!==(i*n/LAGEN|0))}
 }
 const _v=new V3();
@@ -257,10 +278,16 @@ const TAPSE=leinwand(128,160,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);co
   c.filter='blur(2.2px)';zeh([[62,112,15],[64,92,10],[63,74,11],[62,57,10.5],[62,42,9]],1);zeh([[80,98,11,.5],[89,83,10,.5],[97,69,9.5,.5],[104,57,8,.5]],1);zeh([[43,103,8.5,-.6]],1);
   c.fillStyle='#fff';for(const [x,y,a] of [[62,25,0],[112,44,.5]]){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(-4.5,9);c.quadraticCurveTo(-2,-4,1,-11);c.quadraticCurveTo(5,-1,4.5,9);c.fill();c.restore()}},false);
 class Spuren{constructor(n=480){this.n=n;this.ort=[];this.ist=new Float32Array(n).fill(1);this.soll=new Float32Array(n).fill(1);this.i=0;this.lauf=0;this.teil=0;const g=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);g.setAttribute('aD',this.d=new THREE.InstancedBufferAttribute(new Float32Array(n*4).fill(-99),4));this.d.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aV',this.v=new THREE.InstancedBufferAttribute(this.ist,1));this.v.setUsage(THREE.DynamicDrawUsage);
-  this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{tT:{value:TAPSE},uZ:{value:0},uTeil:{value:0},uC:{value:new THREE.Color('#ffd24a')},uRuf:{value:0},uHell:{value:1}},
+  this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{tT:{value:TAPSE},tF:{value:federTex()},uZ:{value:0},uTeil:{value:0},uC:{value:new THREE.Color('#ffd24a')},uRuf:{value:0},uHell:{value:1}},
    vertexShader:`attribute vec4 aD; attribute float aV; varying float vV; varying vec2 vU; varying vec4 vD; void main(){vU=uv; vD=aD; vV=aV; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
-   fragmentShader:`uniform sampler2D tT; uniform float uZ,uTeil,uRuf,uHell; uniform vec3 uC; varying vec2 vU; varying vec4 vD; varying float vV;
-    void main(){ float a=uZ-vD.x; if(a<0.||vV<.01)discard; vec2 u=vU; if(vD.w>.5)u.x=1.-u.x; float m=texture2D(tT,u).r;
+   fragmentShader:`uniform sampler2D tT,tF; uniform float uZ,uTeil,uRuf,uHell; uniform vec3 uC; varying vec2 vU; varying vec4 vD; varying float vV;
+    void main(){ float a=uZ-vD.x; if(a<0.||vV<.01)discard; vec2 u=vU;
+     if(vD.w>1.5){vec2 q=u-.5,k=(q+vec2(-.05,.03))*vec2(7.,3.);vec4 f=texture2D(tF,q*vec2(2.3,1.35)+.5)*step(abs(q.x),.217)*step(abs(q.y),.37);float sch=.4*exp(-dot(k,k));float alt=vD.z<uTeil-.5?1.:0.,g=(max(pow(.5+.5*cos(6.2832*(uZ*.55-vD.y/3.)),10.),uRuf)+exp(-a*2.2)+.25)*(1.-alt);
+      vec3 c=mix(uC,vec3(dot(uC,vec3(.3,.6,.1)))*.6,alt*.7)*f.rgb*uHell*(.8+g*.5);float s=exp(-dot(q,q)*14.)*smoothstep(.5,.3,length(q))*g*.5,ra=max(f.a,max(s,sch));
+      gl_FragColor=vec4(min(mix(mix(vec3(.05,.03,.02),uC,s/max(s+sch,.001)),c,f.a),vec3(1.6)),ra*smoothstep(0.,.12,a)*vV);
+      #include <colorspace_fragment>
+      return;}
+     if(vD.w>.5)u.x=1.-u.x; float m=texture2D(tT,u).r;
      float o=texture2D(tT,u+vec2(.012,.018)).r, v=texture2D(tT,u-vec2(.012,.018)).r, weit=textureLod(tT,u,4.).r; float alt=vD.z<uTeil-.5?1.:0.;
      vec3 c=mix(vec3(.17,.10,.055),vec3(.30,.19,.11),.5+.5*sin(vU.x*37.+vU.y*51.)*.5)*uHell; float al=m*.80;
      float rand=clamp((v-o)*1.6,-1.,1.); c+=rand*vec3(.42,.34,.24)*uHell; al=max(al,abs(rand)*.45);
@@ -274,7 +301,7 @@ class Spuren{constructor(n=480){this.n=n;this.ort=[];this.ist=new Float32Array(n
  // Spuren in anderen Zimmern ausblenden
  blende(dt){let n=0;for(let i=0;i<this.n;i++){const d=this.soll[i]-this.ist[i];if(d){this.ist[i]=Math.abs(d)<.02?this.soll[i]:this.ist[i]+d*Math.min(1,dt*6);n=1}}if(n)this.v.needsUpdate=true}
  abschnitt(farbe){this.teil++;this.lauf=0;this.m.uniforms.uTeil.value=this.teil;this.m.uniforms.uC.value.set(farbe)}
- setz(x,z,w,t,h=-1,da=1){const s=this.lauf%2,i=this.i++%this.n,L=.15,q=s?1:-1;_q.setFromAxisAngle(_hoch,w+Math.PI+q*-.06);_p.set(x+Math.cos(w)*.034*q,.003+(i%7)*.0002,z-Math.sin(w)*.034*q);_m.compose(_p,_q,_g.set(L*.8,1,L));this.o.setMatrixAt(i,_m);this.o.instanceMatrix.needsUpdate=true;this.ort[i]=h>=0?[x,z,h]:null;this.ist[i]=this.soll[i]=da;this.v.needsUpdate=true;this.d.setXYZW(i,t,this.lauf++,this.teil,s);this.d.needsUpdate=true}
+ setz(x,z,w,t,h=-1,da=1,feder=false){const s=feder?2:this.lauf%2,i=this.i++%this.n,L=feder?.34:.15,q=feder?0:s?1:-1;_q.setFromAxisAngle(_hoch,w+Math.PI+(feder?Math.random()*1.6-.8:q*-.06));_p.set(x+Math.cos(w)*.034*q,.003+(i%7)*.0002,z-Math.sin(w)*.034*q);_m.compose(_p,_q,_g.set(L*.8,1,L));this.o.setMatrixAt(i,_m);this.o.instanceMatrix.needsUpdate=true;this.ort[i]=h>=0?[x,z,h]:null;this.ist[i]=this.soll[i]=da;this.v.needsUpdate=true;this.d.setXYZW(i,t,this.lauf++,this.teil,s);this.d.needsUpdate=true}
 }
 const _q=new THREE.Quaternion(),_p=new V3(),_g=new V3(),_m=new THREE.Matrix4(),_hoch=new V3(0,1,0);
 const SPUR=new Spuren();
@@ -330,6 +357,8 @@ const TON={an:true,c:null,
  zirp(p,laut=1){if(!this.bereit())return;const o=this.ort(p),t=this.c.currentTime,h=1+Math.random()*.15;this.pieps(o,t,1500*h,2500*h,.10,.34*laut,'triangle',190);this.pieps(o,t+.13,1900*h,1250*h,.20,.36*laut,'triangle',240);this.pieps(o,t,3000*h,5000*h,.10,.06*laut)},
  kicher(p){if(!this.bereit())return;const o=this.ort(p),t=this.c.currentTime;for(let i=0;i<6;i++)this.pieps(o,t+i*.085,1500+i*70,2300+i*60,.07,.32,'triangle',120)},
  jubel(p){if(!this.bereit())return;const o=this.ort(p),t=this.c.currentTime;[0,.2,.42].forEach((d,i)=>{this.pieps(o,t+d,1200+i*200,2700+i*250,.17,.4,'triangle',260)})},
+ // Fluegelschlag
+ flatter(p){if(!this.bereit())return;const o=this.ort(p),t=this.c.currentTime;this.rausch(o,t,.10,.8,420,.8);this.rausch(o,t+.11,.08,.5,620,.8)},
  tapp(p){if(!this.bereit())return;const o=this.ort(p),t=this.c.currentTime;this.rausch(o,t,.045,.85,900+Math.random()*500,1.2);this.pieps(o,t,240,120,.05,.35)},
  ei(p){if(!this.bereit())return;const o=this.ort(p),t=this.c.currentTime;this.pieps(o,t,260,620,.13,.5);this.rausch(o,t+.1,.05,.5,700,1);this.pieps(o,t+.2,880,1320,.18,.16)},
  ruf(){if(!this.bereit())return;const t=this.c.currentTime;this.pieps(this.m,t,880,1180,.16,.16);this.pieps(this.m,t+.19,1180,1320,.22,.16)},
@@ -514,13 +543,13 @@ const kPunkt=i=>new V3(WEGE.k[i].x,0,WEGE.k[i].z);
 // ---- Eier
 const EI={l:[],mat:[],geo:null,schale:null,
  form(g){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),q=1-.17*y;p.setX(i,p.getX(i)*q*.78);p.setZ(i,p.getZ(i)*q*.78)}g.computeVertexNormals();return g},
- bau(){if(this.geo)return;this.geo=this.form(new THREE.SphereGeometry(1,32,24));const s=new THREE.SphereGeometry(1,28,10,0,TAU,Math.PI*.46,Math.PI*.54),p=s.attributes.position;for(let i=0;i<29;i++)p.setY(i,p.getY(i)+(i%2?.24:-.02)+(i%5===0?.1:0));p.setY(28,p.getY(0));this.schale=this.form(s);
-  this.mat=KINDER.map((k,j)=>{const q=zufall(31+j),t=leinwand(256,256,(c,w)=>{c.fillStyle=k.bauch;c.fillRect(0,0,w,w);for(let i=0;i<150;i++){const r=1+q()*q()*13,x=q()*w,y=q()*w;c.fillStyle=q()<.6?k.ruecken:k.streif;c.globalAlpha=.55+q()*.4;for(const o of [0,-w,w]){c.beginPath();c.ellipse(x+o,y,r*1.2,r,q()*3,0,TAU);c.fill()}}});return new THREE.MeshStandardMaterial({map:t,roughness:.55,side:THREE.DoubleSide})})},
- neu(j,x,z){this.bau();const g=new THREE.Group(),m=new THREE.Mesh(this.geo,this.mat[j%5]);m.position.y=.066;m.scale.setScalar(.068);m.rotation.set(.12,j*1.7,.16);m.castShadow=true;const f=new THREE.Mesh(FLECK.geometry,FLECK.material.clone());f.material.opacity=.75;f.renderOrder=1;f.position.y=.004;f.scale.setScalar(.21);g.add(m,f);g.position.set(x,0,z);g.userData.m=m;SZ.add(g);return g},
+ bau(){if(this.geo)return;this.geo=this.form(new THREE.SphereGeometry(1,32,24));const s=new THREE.SphereGeometry(1,28,10,0,TAU,Math.PI*.46,Math.PI*.54),p=s.attributes.position;for(let i=0;i<29;i++)p.setY(i,p.getY(i)+(i%2?.24:-.02)+(i%5===0?.1:0));p.setY(28,p.getY(0));this.schale=this.form(s)},
+ stoff(k){const j=TIERE.indexOf(k);return this.mat[j]||(this.mat[j]=(()=>{const q=zufall(31+j),t=leinwand(256,256,(c,w)=>{c.fillStyle=k.bauch;c.fillRect(0,0,w,w);for(let i=0;i<150;i++){const r=1+q()*q()*13,x=q()*w,y=q()*w;c.fillStyle=q()<.6?k.ruecken:k.streif;c.globalAlpha=.55+q()*.4;for(const o of [0,-w,w]){c.beginPath();c.ellipse(x+o,y,r*1.2,r,q()*3,0,TAU);c.fill()}}});return new THREE.MeshStandardMaterial({map:t,roughness:.55,side:THREE.DoubleSide})})())},
+ neu(j,x,z){this.bau();const g=new THREE.Group(),m=new THREE.Mesh(this.geo,this.stoff(KINDER[j%5]));m.position.y=.066;m.scale.setScalar(.068);m.rotation.set(.12,j*1.7,.16);m.castShadow=true;const f=new THREE.Mesh(FLECK.geometry,FLECK.material.clone());f.material.opacity=.75;f.renderOrder=1;f.position.y=.004;f.scale.setScalar(.21);g.add(m,f);g.position.set(x,0,z);g.userData.m=m;SZ.add(g);return g},
  weg(){this.l.forEach(e=>SZ.remove(e.g));this.l=[];if(this.geist){SZ.remove(this.geist);this.geist=null}if(this.rest){SZ.remove(this.rest);this.rest=null}},
  zeig(an){this.l.forEach(e=>e.g.visible=an)},
  // zerbrochene Schale neben dem Versteck
- schaleAn(j,p,w){this.bau();if(this.rest)SZ.remove(this.rest);const g=this.rest=new THREE.Group();for(const [a,r,n] of [[.17,.95,.25],[.13,-1.35,2.75]]){const m=new THREE.Mesh(this.schale,this.mat[j%5]);m.scale.setScalar(.066);m.rotation.set(n,r,0);m.position.set(Math.cos(w+r)*a,n>1?.03:.055,-Math.sin(w+r)*a);m.castShadow=true;g.add(m)}g.position.set(p.x,0,p.z);SZ.add(g)}};
+ schaleAn(k,p,w){this.bau();if(this.rest)SZ.remove(this.rest);const g=this.rest=new THREE.Group();for(const [a,r,n] of [[.17,.95,.25],[.13,-1.35,2.75]]){const m=new THREE.Mesh(this.schale,this.stoff(k));m.scale.setScalar(.066);m.rotation.set(n,r,0);m.position.set(Math.cos(w+r)*a,n>1?.03:.055,-Math.sin(w+r)*a);m.castShadow=true;g.add(m)}g.position.set(p.x,0,p.z);SZ.add(g)}};
 
 // ---- Rundgang
 // Gefuehrt, Zimmer fuer Zimmer: Boden, Waende, Tuer. Danach sagt man selbst, dass man im naechsten Zimmer steht.
@@ -567,7 +596,7 @@ const TOUR={t:0,s:'',
   if(S.ph==='tour'&&this.s==='wahl')this.ei(dt);else{if(EI.geist)EI.geist.visible=false;SCHATTEN.visible=false}
   for(const e of EI.l){const a=S.t-e.t;e.g.scale.setScalar(a<.45?1+.35*Math.sin(a/.45*Math.PI):1);e.g.visible=WEGE.sicht(e.h,e.x,e.z,KAM.position)}
   if(S.ph==='tour'&&S.modus==='wohnung'&&(this.t-=dt)<0){this.t=.25;WEGE.messen(KAM.position);this.karte()}},
- ei(dt){if(!EI.geist){EI.geist=EI.neu(EI.l.length,0,0);EI.gj=-1}const j=EI.l.length%5,g=EI.geist;if(EI.gj!==j){EI.gj=j;const m=g.userData.m.material=EI.mat[j].clone();m.transparent=true;m.opacity=.55}
+ ei(dt){if(!EI.geist){EI.geist=EI.neu(EI.l.length,0,0);EI.gj=-1}const j=EI.l.length%5,g=EI.geist;if(EI.gj!==j){EI.gj=j;const m=g.userData.m.material=EI.stoff(KINDER[j]).clone();m.transparent=true;m.opacity=.55}
   const z=this.ziel();this.z=this.z?this.z.lerp(z,1-Math.exp(-dt*14)):z.clone();g.visible=EI.l.length<8;g.position.set(this.z.x,.015+.012*Math.sin(S.t*4),this.z.z);sonneAuf(g.position);SCHATTEN.visible=true;SCHATTEN.position.set(this.z.x,.0025,this.z.z)},
  // kleiner Grundriss: gelaufener Weg, erkannte Waende, Eier und man selbst
  karte(){const c=$('plan'),x=c.getContext('2d'),W=c.width,k=WEGE.k,um=ZI.l.map(q=>(q.p||[...q.n].flatMap((n,i)=>n>3?[ZI.ecke(q,i)]:[])).map(e=>({x:e[0],z:e[1]})));let a=1e9,b=-1e9,u=1e9,o=-1e9;for(const q of [...k,...EI.l,KAM.position,...um.flat()]){a=Math.min(a,q.x);b=Math.max(b,q.x);u=Math.min(u,q.z);o=Math.max(o,q.z)}const s=(W-44)/Math.max(3,b-a,o-u),X=v=>W/2+(v-(a+b)/2)*s,Z=v=>W/2+(v-(u+o)/2)*s;x.clearRect(0,0,W,W);
@@ -593,12 +622,12 @@ function rundeW(){const e=S.ei=waehleEi(WEGE.ich(KAM.position),3);S.weg=wegZu(WE
 // Ein Stueck vor der Spielerin auf der Spur: dorthin zeigt der Pfeil, von dort kommt das Rufen
 function spurZiel(vor=1.5){const p=KAM.position,r=WEGE.route(WEGE.ich(p),S.h,2)||[S.h],g=S.r.g.position;let ab=0;r.slice(0,7).forEach((i,n)=>{if(Math.hypot(WEGE.k[i].x-p.x,WEGE.k[i].z-p.z)<.5)ab=n+1});const q=[...r.slice(ab).map(kPunkt),new V3(g.x,0,g.z)];let l=0,z=q[0],a=new V3(p.x,0,p.z);
  for(const n of q){const d=n.distanceTo(a);if(l+d>=vor){z=a.clone().lerp(n,(vor-l)/d);break}l+=d;a=n;z=n;if(l>.7&&Math.hypot(n.x-p.x,n.z-p.z)<l*.8)break}return z.clone().setY(.2)}
-function flitzWohnung(){const g=S.r.g.position,von=S.h,e=waehleEi(von,2.5);S.ei=e;S.weg=S.spur=wegZu(von,g.clone(),e);S.tempo=2.3;S.leise=false;S.frei=false}
+function flitzWohnung(){const g=S.r.g.position,von=S.h,e=waehleEi(von,2.5);S.ei=e;S.weg=S.spur=wegZu(von,g.clone().setY(0),e);S.tempo=2.3;S.leise=false;S.frei=false}
 // Notfalls direkt vor die Spielerin, dorthin wo Platz ist
 function vorMich(){const m=mitte(),w=vorne();let b=w,bd=-9;for(let i=0;i<9;i++){const q=w+(i%2?1:-1)*Math.ceil(i/2)*.35,x=Math.min(1.1,grenze(m,q))-Math.abs(q-w)*.12;if(x>bd){bd=x;b=q}}const r=klemm(grenze(m,b),.65,1.05),g=S.r.g.position,z=new V3(m.x+Math.sin(b)*r,0,m.z+Math.cos(b)*r),a=new V3(m.x+Math.sin(b+1.1)*1.3,0,m.z+Math.cos(b+1.1)*1.3);
- if(g.distanceTo(z)>1.6||S.verdeckt)g.copy(a);S.weg=kurve([g.clone(),z]);S.s=0;S.tun='flitzt';S.tempo=1.2;S.leise=true;S.frei=true;S.h=WEGE.ich(KAM.position);S.verdeckt=false}
+ if(Math.hypot(g.x-z.x,g.z-z.z)>1.6||S.verdeckt)g.copy(a);S.weg=kurve([g.clone().setY(0),z]);S.s=0;S.tun='flitzt';S.tempo=1.2;S.leise=true;S.frei=true;S.h=WEGE.ich(KAM.position);S.verdeckt=false}
 // Rufen: Der Raptor laeuft den halben Weg zurueck, immer durch die Tueren
-function kommRoute(){const ich=WEGE.ich(KAM.position),r=WEGE.route(S.h,ich);if(!r||S.tun==='flitzt')return false;const g=S.r.g.position,p=[g.clone(),...r.map(kPunkt)],k=kurve(p),ganz=k.L<3.4||S.rufe>2,bis=ganz?.9:k.L*.5;S.frei=ganz;if(k.L-bis<.2){if(ganz)vorMich();return ganz}const n=Math.max(3,Math.ceil((k.L-bis)/.25)),q=[];for(let i=0;i<=n;i++)q.push(k.getPointAt((k.L-bis)/k.L*i/n));S.weg=kurve(q);S.s=0;S.tun='flitzt';S.tempo=1.7;S.leise=true;S.knoten=r;return true}
+function kommRoute(){const ich=WEGE.ich(KAM.position),r=WEGE.route(S.h,ich);if(!r||S.tun==='flitzt')return false;const g=S.r.g.position,p=[g.clone().setY(0),...r.map(kPunkt)],k=kurve(p),ganz=k.L<3.4||S.rufe>2,bis=ganz?.9:k.L*.5;S.frei=ganz;if(k.L-bis<.2){if(ganz)vorMich();return ganz}const n=Math.max(3,Math.ceil((k.L-bis)/.25)),q=[];for(let i=0;i<=n;i++)q.push(k.getPointAt((k.L-bis)/k.L*i/n));S.weg=kurve(q);S.s=0;S.tun='flitzt';S.tempo=1.7;S.leise=true;S.knoten=r;return true}
 function sichtTick(dt){ // was ist von hier aus zu sehen?
  WEGE.geh(KAM.position);if((S.sT=(S.sT||0)-dt)<0){S.sT=.22;WEGE.messen(KAM.position);const p=KAM.position,s=SPUR;for(let i=0;i<s.n;i++){const o=s.ort[i];if(o)s.soll[i]=WEGE.sicht(o[2],o[0],o[1],p,5)?1:0}
    if(S.r&&(S.ph==='suche'||S.ph==='fang')){const g=S.r.g.position;S.h=WEGE.folge(S.h,g.x,g.z);const v=!WEGE.sicht(S.h,g.x,g.z,p)&&!(S.frei&&Math.hypot(g.x-p.x,g.z-p.z)<2.4);if(S.ph==='suche')S.verdeckt=v;S.pfad=WEGE.pfad(S.h,g.x,g.z)}
@@ -615,7 +644,26 @@ const KINDER=[
  {name:'Flitzi',ruecken:'#5e86b8',bauch:'#eef0ee',streif:'#24365c',feder:'#ff8f6a',art:'flitz',flitz:1,halt:1.6,winkel:2.0,hoehe:.38,satz:'Ein ausgewachsener Velociraptor war nur ungefähr so groß wie ein Truthahn.'},
  {name:'Paprika',ruecken:'#c8452e',bauch:'#ffe0b8',streif:'#5a1512',feder:'#ffc531',art:'kreis',halt:1.9,winkel:2.6,hoehe:.40,satz:'Mit dem langen Schwanz halten Raptoren in der Kurve das Gleichgewicht.'},
  {name:'Luna',ruecken:'#6a5a9c',bauch:'#e6ddf2',streif:'#221a40',feder:'#8fe0e6',art:'flitz',flitz:2,halt:1.9,winkel:2.7,hoehe:.36,satz:'Velociraptoren konnten wohl auch im Dunkeln gut sehen und waren vielleicht nachts unterwegs.'}];
-const S={ph:'laden',i:0,r:null,k:null,p:0,zeit:0,fotos:[],ohne:0,drin:0,entdeckt:false,rufT:0,zirpT:5,kamera:false};
+// Microraptoren: Dinosaurier, die wirklich fliegen oder wenigstens gleiten konnten. Flugsaurier waren keine Dinosaurier
+const GLEITER=[
+ {name:'Wolke',ruecken:'#7f93a8',bauch:'#f2f0ea',streif:'#2f4156',feder:'#cfe3f5',halt:1.5,winkel:1.9,satz:'Wolke ist ein Microraptor. Der hatte vier Flügel: zwei an den Armen und zwei an den Beinen.'},
+ {name:'Brise',ruecken:'#2f9c95',bauch:'#e4f4e4',streif:'#114b52',feder:'#7fe0b0',halt:1.6,winkel:2.2,satz:'Microraptoren konnten wohl von Baum zu Baum gleiten. Ob sie auch richtig fliegen konnten, ist noch nicht sicher.'},
+ {name:'Zimt',ruecken:'#b0703a',bauch:'#f6e2bd',streif:'#5a2c12',feder:'#f4b04a',halt:1.7,winkel:2.4,satz:'Ohne den langen Schwanz war ein Microraptor nur ungefähr so groß wie eine Krähe.'},
+ {name:'Beere',ruecken:'#a8407e',bauch:'#f8dfe8',streif:'#4a1238',feder:'#ff8fc0',halt:1.8,winkel:2.1,satz:'Echte Microraptoren hatten schwarze Federn, die bunt schillerten, so wie heute bei einem Star.'},
+ {name:'Komet',ruecken:'#33406e',bauch:'#cfd6ee',streif:'#12172f',feder:'#ffd24a',halt:1.9,winkel:2.6,satz:'Microraptoren lebten vor ungefähr 120 Millionen Jahren im heutigen China, lange vor dem Velociraptor.'}].map(k=>({...k,art:'segel',fliegt:true,hoehe:.30}));
+const TIERE=[...KINDER,...GLEITER];
+// Jedes Level versteckt fuenf Tiere, und jedes ist schwerer zu finden. spur: Sieht man die Spur bei s von L Metern?
+// pfeil: nach so vielen Sekunden hilft der Pfeil von selbst (ein Zimmer, Wohnung). flucht: So oft reisst jedes Tier aus, sonst gilt flitz
+const LEVEL=[
+ {wer:KINDER,spur:()=>true,pfeil:[11,4],tipp:'Folge den Fußspuren!'},
+ {wer:KINDER,spur:s=>s%1.5<.75,pfeil:[20,12],tipp:'Achtung, die Spur hat Lücken!'},
+ {wer:GLEITER,spur:()=>true,pfeil:[20,12],tipp:'Folge den Federn!'},
+ {wer:[KINDER[0],GLEITER[0],KINDER[2],GLEITER[4],KINDER[3]],spur:(s,L)=>s<L/2,pfeil:[30,20],flucht:1,tipp:'Die Spur hört mittendrin auf!'},
+ {wer:[GLEITER[1],KINDER[1],GLEITER[2],KINDER[4],GLEITER[3]],spur:()=>false,pfeil:[Infinity,Infinity],flucht:2,tipp:'Es gibt keine Spur! Hör genau hin oder drück auf Rufen.'}];
+const regel=()=>LEVEL[S.level],tipp=k=>regel().tipp+(k.fliegt&&S.level<4?' Schau nach oben!':'');
+// Das hoechste erreichte Level (0 bis 4) bleibt auf dem Handy, gespeichert als 1 bis 5. Ohne Speicher faengt man vorn an
+const WEITER={hoch:0,lies(){let n=0;try{n=parseInt(localStorage.getItem('raptor-level'))||0}catch(e){}this.hoch=klemm(n-1,0,4)},merk(n){n=Math.min(n,4);if(n<=this.hoch)return;this.hoch=n;try{localStorage.setItem('raptor-level',n+1)}catch(e){}}};
+const S={level:0,ph:'laden',i:0,r:null,k:null,p:0,zeit:0,fotos:[],ohne:0,drin:0,entdeckt:false,rufT:0,zirpT:5,kamera:false};
 const A=new V3(),B2=new V3(),C2=new V3();
 const zeig=(i,an)=>{$(i).hidden=!an};
 let sagT=0;function sag(t,d=4.5){const e=$('sag');if(!t){e.classList.add('weg');sagT=0;return}e.textContent=t;e.classList.remove('weg');sagT=d}
@@ -651,21 +699,24 @@ let gestenFrage=0;async function starten(kamera){
   if(XRDA){const ok=await frist(XRDA,15000);BLICK.ohneRaum=!ok||!raumGeht()}
   try{await BLICK.start({kamera:true})}catch(e){S.wartet=false;BLICK.stopp();BLICK.setz('wisch');zeig('warte',false);titel();return appHinweis(e&&e.name==='NotFoundError'?'Hier ist keine Kamera zu finden.':location.protocol==='https:'?'Die Kamera ging nicht an.':'Als Datei geöffnet bekommt das Spiel hier keine Kamera.')}
  }else await BLICK.start({kamera:false});
- S.wartet=false;GUETE.neu();S.kamera=kamera;zeig('warte',false);zeig('titel',false);zeig('hud',true);zeig('live',kamera);zeig('bRuf',true);if(kamera)wach();if(BLICK.art!=='raum'){if(kamera&&S.modus==='wohnung')setTimeout(()=>sag('Auf diesem Handy klappt leider nur ein Zimmer. Folge den Fußspuren!',6),3200);S.modus='zimmer'}zeig('bGeh',BLICK.art==='wisch');zimmerAn(!kamera);S.fotos=[];S.i=0;nest();if(KAM.view)KAM.clearViewOffset();BLICK.tick(1,false);
+ S.wartet=false;GUETE.neu();S.kamera=kamera;zeig('warte',false);zeig('titel',false);zeig('hud',true);zeig('live',kamera);zeig('bRuf',true);if(kamera)wach();if(BLICK.art!=='raum'){if(kamera&&S.modus==='wohnung')setTimeout(()=>sag('Auf diesem Handy klappt leider nur ein Zimmer. '+tipp(regel().wer[0]),6),3200);S.modus='zimmer'}zeig('bGeh',BLICK.art==='wisch');zimmerAn(!kamera);S.fotos=[];S.i=0;nest();if(KAM.view)KAM.clearViewOffset();BLICK.tick(1,false);
  if(kamera&&BLICK.art!=='wisch'){S.ph='boden';S.zeit=0;S.r&&(S.r.g.visible=false);SPUR.leer();sag(BLICK.art==='raum'?'Zeig mit dem Handy auf den Boden und beweg es langsam.':'Zeig mit dem Handy auf den Boden und dreh dich langsam.',99)}else runde(0)}
 
 // Bildschirm anlassen, sonst geht beim Suchen die Orientierung verloren
 let WACH=null;async function wach(){try{WACH=await navigator.wakeLock.request('screen')}catch(e){}}
-function titel(){GUETE.neu();BLICK.stopp();try{WACH&&WACH.release()}catch(e){}WACH=null;EI.weg();ZI.leer();TOUR.aus();S.verdeckt=false;zeig('kEier',false);BLICK.setz('wisch');S.ph='titel';zeig('hud',false);zeig('karte',false);zeig('titel',true);zeig('tStart',true);zeig('tApp',false);zimmerAn(true);neuerRaptor(KINDER[0]);S.r.g.position.set(-.35,0,-.45);S.r.g.rotation.y=.55;SPUR.leer();SPUR.abschnitt('#ffd24a');for(let i=0;i<11;i++){const t=i/10;SPUR.setz(misch(-1.5,-.42,t),misch(-1.75,-.62,t)+Math.sin(t*3)*.22,.7,S.t-20+i*.01)}if(STAND.camera==='unavailable')appHinweis();
+// Auswahl erst, wenn es etwas auszuwaehlen gibt
+function levelWahl(){zeig('tLevel',WEITER.hoch>0);$('tLevel').replaceChildren('Level',...LEVEL.map((l,i)=>{const b=document.createElement('button');b.textContent=i+1;b.disabled=i>WEITER.hoch;b.setAttribute('aria-label','Level '+(i+1));b.setAttribute('aria-pressed',i===S.level);b.onclick=()=>{S.level=i;levelWahl()};return b}))}
+function titel(){levelWahl();GUETE.neu();BLICK.stopp();try{WACH&&WACH.release()}catch(e){}WACH=null;EI.weg();ZI.leer();TOUR.aus();S.verdeckt=false;zeig('kEier',false);BLICK.setz('wisch');S.ph='titel';zeig('hud',false);zeig('karte',false);zeig('titel',true);zeig('tStart',true);zeig('tApp',false);zimmerAn(true);neuerRaptor(KINDER[0]);S.r.g.position.set(-.35,0,-.45);S.r.g.rotation.y=.55;SPUR.leer();SPUR.abschnitt('#ffd24a');for(let i=0;i<11;i++){const t=i/10;SPUR.setz(misch(-1.5,-.42,t),misch(-1.75,-.62,t)+Math.sin(t*3)*.22,.7,S.t-20+i*.01)}if(STAND.camera==='unavailable')appHinweis();
  try{const t=+sessionStorage.getItem('raptor-los');if(t&&Date.now()-t<180000)$('tText').textContent='Kamera erlaubt! Jetzt noch einmal tippen, dann geht es los.';sessionStorage.removeItem('raptor-los')}catch(e){}}
 
 // Der erste Raptor behaelt seine Materialien: Sonst wirft three.js die Shader weg und baut sie bei jedem Raptor neu (Ruckler)
 function neuerRaptor(k){if(S.r){SZ.remove(S.r.g);if(S.r!==S.erster){S.r.haut.skeleton.dispose();S.r.g.traverse(o=>{if(o.material&&o.isSkinnedMesh)o.material.dispose()})}}S.k=k;S.r=new Raptor(k);S.erster=S.erster||S.r;SZ.add(S.r.g)}
-function nest(){$('nest').innerHTML=KINDER.map((k,i)=>`<i class="${S.fotos[i]?'da':i===S.i?'jetzt':''}" style="--f:${k.feder}"><svg viewBox="0 0 64 80"><use href="#tapse"/></svg></i>`).join('');S.fotos.forEach((f,i)=>{if(f)$('nest').children[i].style.backgroundImage=`url(${f})`});$('nest').setAttribute('aria-label',S.fotos.length+' von 5 Raptoren gefangen')}
+function nest(){$('nest').innerHTML=regel().wer.map((k,i)=>`<i class="${S.fotos[i]?'da':i===S.i?'jetzt':''}" style="--f:${k.feder}"><svg viewBox="0 0 64 80"><use href="#tapse"/></svg></i>`).join('');S.fotos.forEach((f,i)=>{if(f)$('nest').children[i].style.backgroundImage=`url(${f})`});$('nest').setAttribute('aria-label',S.fotos.length+' von 5 Raptoren gefangen')}
 
 // Weg um die Spielerin herum, damit er auch in kleinen Zimmern passt
 const vorne=()=>{KAM.getWorldDirection(A);if(Math.hypot(A.x,A.z)<.25){A.set(0,1,0).applyQuaternion(KAM.quaternion);if(KAM.getWorldDirection(B2).y>0)A.negate()}return Math.atan2(A.x,A.z)};
-const mitte=()=>S.kamera?B2.set(KAM.position.x,0,KAM.position.z).clone():new V3(0,0,-.1);
+// Ohne die Hilfsvektoren A und B2: bild() ruft das hier auf, waehrend in B2 die Richtung fuer den Pfeil steht
+const mitte=()=>S.kamera?new V3(KAM.position.x,0,KAM.position.z):new V3(0,0,-.1);
 function bogen(m,w0,seite,winkel,r0,r1,vor,G,start){const p=[];if(r0>0&&vor)for(const [e,q] of [[r0+.62,-.10],[r0+.30,-.05]]){const w=w0+seite*q,l=G?Math.min(e,G(w)+(e-r0)*.3):e;p.push(new V3(m.x+Math.sin(w)*l,0,m.z+Math.cos(w)*l))}for(let i=0;i<=9;i++){const t=i/9,w=w0+seite*winkel*t;let r=misch(r0,r1,t)+Math.sin(t*9+w0)*.10*Math.min(1,t*4);if(G&&!(start&&!i))r=Math.min(r,G(w));p.push(new V3(m.x+Math.sin(w)*r,0,m.z+Math.cos(w)*r))}const k=new THREE.CatmullRomCurve3(p);k.L=k.getLength();return k}
 const RADIUS=()=>S.kamera?[1.2,1.35]:[1.15,1.5];
 const NAH=1.1; // so nah kommt ein Raptor heran, wenn man ihn ruft oder nicht zu ihm kann
@@ -678,37 +729,47 @@ function plan(m,w0,seite,winkel,r0,r1,vor,start){if(!S.kamera)return bogen(m,w0,
   const we=w0+se*wi,ge=G(we);const ex=m.x+Math.sin(we)*Math.min(e,ge),ez=m.z+Math.cos(we)*Math.min(e,ge),l=ZI.luft(ex,ez);if(ge<1)k+=(1-ge)*3;if(!KARTE.frei(ex,ez))k+=.35;if(l>=0)k+=Math.max(0,.6-l)*8+(KARTE.voll(ex,ez)?1:0);for(let i=0;i<=8;i++){const t=i/8;k+=Math.max(0,misch(a,e,t)-G(w0+se*wi*t))*.5}
   if(k<bk){bk=k;best=[se,wi,a,e]}}
  S.seite=best[0];return bogen(m,w0,best[0],best[1],best[2],best[3],vor,G,start)}
-function runde(i){S.i=i;const k=KINDER[i];nest();neuerRaptor(k);S.r.g.visible=false;SPUR.leer();SPUR.abschnitt(k.feder);S.verdeckt=false;S.seite=Math.random()<.5?1:-1;const [r0,r1]=RADIUS();if(S.modus==='wohnung')rundeW();else S.weg=plan(mitte(),vorne(),S.seite,k.winkel*(.92+Math.random()*.16),r0,r1,true);S.spur=S.weg;
- S.ph='legen';S.s=0;S.naechst=S.modus==='wohnung'?Math.min(.7,S.weg.L*.3):.05;S.p=0;S.drin=0;S.entdeckt=false;S.ohne=0;S.flitz=k.flitz||0;S.zirpT=2.5;S.rufT=0;S.hilfe=0;sag(k.name+' ist ausgebüxt. Folge den Fußspuren!',6);TON.zirp(S.weg.getPointAt(0))}
-function versteck(){if(S.modus==='wohnung'){S.h=S.ei.h;EI.schaleAn(S.i,S.weg.getPointAt(1),0)}const e=S.weg,p=e.getPointAt(1),t=e.getTangentAt(1),g=S.r.g;g.position.copy(p);g.rotation.y=Math.atan2(t.x,t.z);g.visible=true;S.basis=p.clone();S.m0=mitte();S.wandT=.6;S.sehT=0;S.nahe=NAH;S.gekommen=false;S.ph='suche';S.tun='wartet';S.wT=0;S.strecke=0}
-function schrittSpur(d,laut){S.strecke+=d;if(S.strecke>.125){S.strecke=0;const g=S.r.g;if(!S.leise)SPUR.setz(g.position.x,g.position.z,g.rotation.y,S.t,S.modus==='wohnung'?S.h:-1,S.verdeckt?0:1);if(laut)TON.tapp(g.position)}}
+function runde(i){S.i=i;const k=regel().wer[i];nest();neuerRaptor(k);S.r.g.visible=false;SPUR.leer();SPUR.abschnitt(k.feder);S.verdeckt=false;S.seite=Math.random()<.5?1:-1;const [r0,r1]=RADIUS();if(S.modus==='wohnung')rundeW();else S.weg=plan(mitte(),vorne(),S.seite,k.winkel*(.92+Math.random()*.16),r0,r1,true);S.spur=S.weg;
+ S.ph='legen';S.s=0;S.spur0=S.naechst=S.modus==='wohnung'?Math.min(.7,S.weg.L*.3):.05;S.gelaufen=0;S.tief=S.leise=false;S.p=0;S.drin=0;S.entdeckt=false;S.ohne=0;S.flitz=regel().flucht??k.flitz??0;S.zirpT=2.5;S.rufT=0;S.hilfe=0;sag((i?'':'Level '+(S.level+1)+'! ')+k.name+(k.fliegt?' ist ausgeflogen. ':' ist ausgebüxt. ')+tipp(k),i&&S.level<4?6:8);TON.zirp(S.weg.getPointAt(0))}
+function versteck(){if(S.modus==='wohnung'){S.h=S.ei.h;EI.schaleAn(S.k,S.weg.getPointAt(1),0)}const e=S.weg,p=e.getPointAt(1),t=e.getTangentAt(1),g=S.r.g;g.position.copy(p);g.rotation.y=Math.atan2(t.x,t.z);g.visible=true;S.basis=p.clone();S.fR=0;S.fw=Math.random()*TAU;S.y=flugHoehe();if(S.k.fliegt)g.position.y=S.y;S.m0=mitte();S.wandT=.6;S.sehT=0;S.nahe=NAH;S.gekommen=false;S.ph='suche';S.tun='wartet';S.wT=0;S.strecke=0}
+function schrittSpur(d,laut){const g=S.r.g,f=S.k.fliegt,l=S.tun==='flitzt';S.gelaufen+=d;S.strecke+=d;if(S.strecke<=(f?.4:.125))return;S.strecke=0;
+ if(!S.leise&&regel().spur(l?S.s:S.gelaufen,l?S.weg.L:Infinity)&&(!f||(S.feder=!S.feder)))SPUR.setz(g.position.x,g.position.z,g.rotation.y,S.t,S.modus==='wohnung'?S.h:-1,S.verdeckt?0:1,f);if(laut)f?TON.flatter(g.position):TON.tapp(g.position)}
+// ---- Fliegen: Alles andere rechnet am Boden, nur die Hoehe kommt hier dazu
+const flugHoehe=()=>(S.tief?klemm(KAM.position.y,.8,1.6):klemm(KAM.position.y+.5,1.5,1.9))-.95*S.r.gr;
+// Er steht nie, sondern kreist ueber seinem Versteck, neben einer Wand enger
+function kreise(dt){const g=S.r.g,b=S.basis,l=S.kamera?ZI.luft(b.x,b.z):1,R=klemm(l<0?.2:l-.45,.05,S.tief?.2:.4),w=S.seite;S.fR+=(R-S.fR)*Math.min(1,dt*1.5);S.fw+=w*dt*.9;g.position.x=b.x+Math.sin(S.fw)*S.fR;g.position.z=b.z+Math.cos(S.fw)*S.fR;g.rotation.y+=winkel(S.fw+w*Math.PI/2-g.rotation.y)*Math.min(1,dt*4);S.r.neig+=(-w*.3-S.r.neig)*Math.min(1,dt*2);return .9*S.fR}
+function hoehe(dt){const g=S.r.g.position;if(S.tun!=='wartet')S.r.neig*=Math.max(0,1-dt*4);g.y=S.y=misch(S.y,flugHoehe(),Math.min(1,dt*2))}
 function geheZu(x,z,v,dt,laut){const g=S.r.g,dx=x-g.position.x,dz=z-g.position.z,d=Math.hypot(dx,dz),w=winkel(Math.atan2(dx,dz)-g.rotation.y);g.rotation.y+=klemm(w,-dt*(3.2+v*3),dt*(3.2+v*3));const f=v*Math.max(.15,Math.cos(w))*dt;g.position.x+=Math.sin(g.rotation.y)*f;g.position.z+=Math.cos(g.rotation.y)*f;schrittSpur(f,laut);return d}
 function dreheZu(p,dt,v=4){const g=S.r.g,w=winkel(Math.atan2(p.x-g.position.x,p.z-g.position.z)-g.rotation.y);g.rotation.y+=klemm(w,-dt*v,dt*v)*Math.min(1,Math.abs(w)*2)}
 // Der Raptor laeuft zur Spielerin: vor jede Wand und hoechstens NAH entfernt
-function kommHer(satz){const g=S.r.g.position,m=mitte(),dx=g.x-m.x,dz=g.z-m.z,d=Math.hypot(dx,dz)||1;if(!S.kamera||S.verdeckt||S.tun==='flitzt'||S.tun==='kommt')return false;const D=klemm(grenze(m,Math.atan2(dx,dz)),.6,S.nahe);if(d<D+.18)return false;S.vorher=S.tun;S.tun='kommt';S.kT=0;S.strecke=.1;if(satz)sag(satz,3);return true}
+function kommHer(satz,tief=true){const g=S.r.g.position,m=mitte(),dx=g.x-m.x,dz=g.z-m.z,d=Math.hypot(dx,dz)||1;if(!S.kamera||S.verdeckt||S.tun==='flitzt'||S.tun==='kommt')return false;const D=klemm(grenze(m,Math.atan2(dx,dz)),.6,S.nahe);if(d<D+.18)return false;S.vorher=S.tun;S.tun='kommt';S.kT=0;S.tief=S.tief||tief;S.strecke=.1;if(satz)sag(satz,3);return true}
 function komm(dt){S.kT+=dt;const g=S.r.g.position,m=mitte(),dx=g.x-m.x,dz=g.z-m.z,d=Math.hypot(dx,dz)||1,w=Math.atan2(dx,dz),D=klemm(grenze(m,w),.6,S.nahe);
- if(d<D+.1||S.kT>7){S.tun=S.vorher==='flitzt'?'wartet':S.vorher;S.basis=g.clone();S.wT=0;S.gekommen=true;return 0}
+ if(d<D+.1||S.kT>7){S.tun=S.vorher==='flitzt'?'wartet':S.vorher;S.basis=g.clone();S.fR=S.wT=0;S.gekommen=true;return 0}
  geheZu(m.x+Math.sin(w)*(D-.05),m.z+Math.cos(w)*(D-.05),1.15,dt,true);return 1.15}
 // Zu nah am Handy: rueckwaerts dorthin huepfen, wo Platz ist, Gesicht bleibt vorn
 function weiche(dt){const g=S.r.g.position,m=mitte(),dx=g.x-m.x,dz=g.z-m.z,d=Math.hypot(dx,dz);if(!S.kamera||d>.68)return 0;let w=d>.05?Math.atan2(dx,dz):vorne();if(grenze(m,w)<.75){let b=-9,bw=w;for(let i=0;i<16;i++){const q=w+(i-8)/16*TAU,x=Math.min(1,grenze(m,q))-Math.abs(i-8)*.03;if(x>b){b=x;bw=q}}w=bw}
- g.x+=Math.sin(w)*dt*.8;g.z+=Math.cos(w)*dt*.8;schrittSpur(dt*.8,true);dreheZu(KAM.position,dt,5);return .5}
-function flitzWeg(){S.flitz--;S.tun='flitzt';S.tempo=1.75;S.leise=false;if(S.modus==='wohnung'){flitzWohnung();S.s=0;S.strecke=0;SPUR.abschnitt(S.k.feder);TON.kicher(S.r.g.position);S.rufe=0;return sag('Hihi! '+S.k.name+' rennt weg. Hinterher!',4)}const g=S.r.g,m=S.kamera?mitte():new V3(0,0,-.1),w=Math.atan2(g.position.x-m.x,g.position.z-m.z),r=S.kamera?Math.hypot(g.position.x-m.x,g.position.z-m.z):klemm(Math.hypot(g.position.x-m.x,g.position.z-m.z),.9,2.2),se=S.seite=Math.random()<.65?S.seite:-S.seite;const [,r1]=RADIUS();S.weg=plan(m,w,se,1.5+Math.random()*.9,r,r1*(.85+Math.random()*.25),false,true);S.s=0;S.strecke=0;SPUR.abschnitt(S.k.feder);TON.kicher(g.position);sag('Hihi! '+S.k.name+' rennt weg. Hinterher!',3.5)}
+ for(const q of S.k.fliegt?[g,S.basis]:[g]){q.x+=Math.sin(w)*dt*.8;q.z+=Math.cos(w)*dt*.8}schrittSpur(dt*.8,true);dreheZu(KAM.position,dt,5);return .5}
+function flitzWeg(){const satz='Hihi! '+S.k.name+(S.k.fliegt?' fliegt':' rennt')+' weg. Hinterher!';S.flitz--;S.tun='flitzt';S.tief=false;S.tempo=1.75;S.leise=false;if(S.modus==='wohnung'){flitzWohnung();S.s=0;S.strecke=0;SPUR.abschnitt(S.k.feder);TON.kicher(S.r.g.position);S.rufe=0;return sag(satz,4)}const g=S.r.g,m=S.kamera?mitte():new V3(0,0,-.1),w=Math.atan2(g.position.x-m.x,g.position.z-m.z),r=S.kamera?Math.hypot(g.position.x-m.x,g.position.z-m.z):klemm(Math.hypot(g.position.x-m.x,g.position.z-m.z),.9,2.2),se=S.seite=Math.random()<.65?S.seite:-S.seite;const [,r1]=RADIUS();S.weg=plan(m,w,se,1.5+Math.random()*.9,r,r1*(.85+Math.random()*.25),false,true);S.s=0;S.strecke=0;SPUR.abschnitt(S.k.feder);TON.kicher(g.position);sag(satz,3.5)}
 
 function fang(){S.ph='fang';S.zeit=0;S.r.freu=1;S.p=1;const m=S.r.mitte(A).clone();konfetti(m,[S.k.feder,S.k.ruecken,'#fff4dc','#ffc531']);TON.jubel(m);TON.fanfare(false);sag('Gefangen!',1.4);try{navigator.vibrate&&navigator.vibrate([40,50,90])}catch(e){}}
 function knips(){ // Kamerabild und Raptor zu einem Foto zusammensetzen, alles bleibt im Geraet
  const W=R.domElement.width,H=R.domElement.height,c=document.createElement('canvas');c.width=720;c.height=900;const x=c.getContext('2d');S.r.mitte(A).project(KAM);
- B2.copy(S.r.g.position).project(KAM);C2.copy(S.r.g.position);C2.y+=S.k.hoehe*1.1;C2.project(KAM);const b=klemm(Math.abs(C2.y-B2.y)*.5*H*1.55,Math.min(W,H*.8)*.35,Math.min(W,H*.8)*.96),h=b*1.25,sx=klemm((A.x*.5+.5)*W-b/2,0,W-b),sy=klemm((-A.y*.5+.5)*H-h*.48,0,H-h),q=BLICK.art==='raum'?$('xr'):BLICK.video;
+ B2.copy(S.r.g.position).project(KAM);C2.copy(S.r.g.position);C2.y+=S.k.fliegt?.58:S.k.hoehe*1.1;C2.project(KAM);const b=klemm(Math.abs(C2.y-B2.y)*.5*H*1.55,Math.min(W,H*.8)*.35,Math.min(W,H*.8)*.96),h=b*1.25,sx=klemm((A.x*.5+.5)*W-b/2,0,W-b),sy=klemm((-A.y*.5+.5)*H-h*.48,0,H-h),q=BLICK.art==='raum'?$('xr'):BLICK.video;
  try{if(q){const w=q.videoWidth||q.width,v=q.videoHeight||q.height,s=Math.max(W/w,H/v);x.drawImage(q,((w*s-W)/2+sx)/s,((v*s-H)/2+sy)/s,b/s,h/s,0,0,720,900)}x.drawImage(R.domElement,sx,sy,b,h,0,0,720,900);return c.toDataURL('image/jpeg',.88)}catch(e){return ''}}
-function karte(){S.ph='karte';sag('');const k=S.k,l=S.i===KINDER.length-1;$('kBild').src=S.fotos[S.i];$('kBild').alt='Foto von '+k.name;$('kName').textContent=k.name;$('kText').textContent=k.satz;$('bNaechst').textContent=l?'Alle Fotos ansehen':'Nächsten suchen';$('kWeiter').textContent=l?'Foto lange drücken zum Sichern.':'Handy weitergeben, die Nächste ist dran! Foto lange drücken zum Sichern.';zeig('kFang',true);zeig('kGross',false);zeig('karte',true);nest()}
-function album(){$('album').replaceChildren(...S.fotos.map((f,i)=>{const d=document.createElement('div');d.className='foto';const b=new Image();b.src=f;b.alt='Foto von '+KINDER[i].name;const n=document.createElement('b');n.textContent=KINDER[i].name;d.append(b,n);return d}));zeig('kFang',false);zeig('kGross',true);zeig('bNeuEi',S.modus==='wohnung');$('bNochmal').textContent=S.modus==='wohnung'?'Noch einmal suchen':'Noch einmal spielen';zeig('hud',false);TON.fanfare(true)}
+function karte(){S.ph='karte';sag('');const k=S.k,l=S.i===regel().wer.length-1;$('kBild').src=S.fotos[S.i];$('kBild').alt='Foto von '+k.name;$('kName').textContent=k.name;$('kText').textContent=k.satz;$('bNaechst').textContent=l?'Alle Fotos ansehen':'Nächsten suchen';$('kWeiter').textContent=l?'Foto lange drücken zum Sichern.':'Handy weitergeben, die Nächste ist dran! Foto lange drücken zum Sichern.';zeig('kFang',true);zeig('kGross',false);zeig('karte',true);nest()}
+function album(){const wer=regel().wer,letztes=S.level===LEVEL.length-1;S.albumT=performance.now();WEITER.merk(S.level+1);$('kTitel').textContent=letztes?'Alle 5 Level geschafft!':'Level '+(S.level+1)+' geschafft!';$('bLevel').textContent='Weiter zu Level '+(S.level+2);zeig('bLevel',!letztes);$('bNochmal').className=letztes?'knopf':'zwei';$('album').replaceChildren(...S.fotos.map((f,i)=>{const d=document.createElement('div');d.className='foto';const b=new Image();b.src=f;b.alt='Foto von '+wer[i].name;const n=document.createElement('b');n.textContent=wer[i].name;d.append(b,n);return d}));zeig('kFang',false);zeig('kGross',true);zeig('bNeuEi',S.modus==='wohnung');$('bNochmal').textContent=S.modus==='wohnung'?'Noch einmal suchen':'Noch einmal spielen';zeig('hud',false);TON.fanfare(true)}
 
 $('bWohn').onclick=()=>{if(S.ph==='titel')los(true,'wohnung')};$('bLos').onclick=()=>{if(S.ph==='titel')los(true,'zimmer')};
 $('bEi').onclick=()=>TOUR.legen();$('bFertig').onclick=()=>{if(TOUR.frueh())return;if(TOUR.s!=='rein')return TOUR.fertig();TOUR.tuer=null;TOUR.schritt('tuer')};$('bWeiter').onclick=()=>{if(!TOUR.frueh())TOUR.weiter()};$('bSuch').onclick=()=>TOUR.suchen();$('bNeuEi').onclick=()=>{zeig('karte',false);zeig('hud',true);S.fotos=[];TOUR.start()};$('bOhne').onclick=$('bOhne2').onclick=()=>{if(S.ph==='titel')los(false,'zimmer')};
-$('bZu').onclick=titel;$('bEnde').onclick=titel;
-$('bNaechst').onclick=()=>{if(S.i===KINDER.length-1)return album();zeig('karte',false);runde(S.i+1)};
-$('bNochmal').onclick=()=>{if(S.modus==='wohnung')return TOUR.suchen(true);zeig('karte',false);zeig('hud',true);S.fotos=[];runde(0)};
+$('bZu').onclick=titel;$('bEnde').onclick=()=>{S.level=Math.min(S.level+1,LEVEL.length-1);titel()};
+$('bNaechst').onclick=()=>{if(S.i===regel().wer.length-1)return album();zeig('karte',false);runde(S.i+1)};
+const vonVorn=()=>{if(S.modus==='wohnung')return TOUR.suchen(true);zeig('karte',false);zeig('hud',true);S.fotos=[];runde(0)};
+$('bNochmal').onclick=vonVorn;
+$('bLevel').onclick=()=>{S.level++;vonVorn()};
+// Die Knoepfe liegen dort, wo eben noch 'Alle Fotos ansehen' stand: Ein doppelter Tipp darf das Album nicht ueberspringen
+$('kGross').addEventListener('click',e=>{if(performance.now()-S.albumT<700)e.stopPropagation()},true);
 $('bTon').onclick=()=>{const an=!TON.an;TON.laut(an);$('bTon').setAttribute('aria-pressed',an);$('wellen').toggleAttribute('hidden',!an);$('stumm').toggleAttribute('hidden',an)};
-$('bRuf').onclick=()=>{if(S.ph!=='suche'||S.rufT>0)return;S.rufT=3.2;TON.ruf();setTimeout(()=>{if(S.ph!=='suche')return;S.r.maul=1;SPUR.m.uniforms.uRuf.value=1;if(S.modus==='wohnung'&&S.verdeckt){S.hilfe=3;TON.zirp(spurZiel(2),1.4);if(S.rufe++&&kommRoute())sag(S.k.name+' kommt dir ein Stück entgegen!',3.5);else sag('Hörst du '+S.k.name+'? Folge der Spur!',3.5);return}TON.zirp(S.r.g.position,1.5);S.hilfe=1.8;if(S.gekommen)S.nahe=Math.max(.7,S.nahe-.2);kommHer(S.k.name+' kommt zu dir!');SPUR.m.uniforms.uRuf.value=1},620)};
+$('bRuf').onclick=()=>{if(S.ph!=='suche'||S.rufT>0)return;S.rufT=3.2;TON.ruf();setTimeout(()=>{if(S.ph!=='suche')return;S.r.maul=1;S.tief=true;SPUR.m.uniforms.uRuf.value=1;if(S.modus==='wohnung'&&S.verdeckt){S.hilfe=3;TON.zirp(spurZiel(2),1.4);if(S.rufe++&&kommRoute())sag(S.k.name+' kommt dir ein Stück entgegen!',3.5);else sag('Hörst du '+S.k.name+'? Folge '+(S.level>2?'dem Pfeil!':'der Spur!'),3.5);return}TON.zirp(S.r.g.position,1.5);S.hilfe=S.level>2?3:1.8;if(S.gekommen)S.nahe=Math.max(.7,S.nahe-.2);kommHer(S.k.name+' kommt zu dir!');SPUR.m.uniforms.uRuf.value=1},620)};
 {const g=$('bGeh'),an=e=>{e.preventDefault();BLICK.geh=1;g.classList.add('an')},aus=()=>{BLICK.geh=0;g.classList.remove('an')};g.addEventListener('pointerdown',an);for(const n of ['pointerup','pointercancel','pointerleave'])g.addEventListener(n,aus);g.addEventListener('contextmenu',e=>e.preventDefault())}
 {let z=null;const w=$('welt');w.addEventListener('pointerdown',e=>{z={x:e.clientX,y:e.clientY,id:e.pointerId};try{w.setPointerCapture(e.pointerId)}catch(x){}if(S.ph==='titel'&&S.r&&S.r.freu<=0){TON.start();S.r.freu=1;TON.kicher(null)}});
  w.addEventListener('pointermove',e=>{if(!z||e.pointerId!==z.id||BLICK.art!=='wisch')return;const f=KAM.fov*Math.PI/180/innerHeight*1.35;BLICK.yaw+=(e.clientX-z.x)*f;BLICK.pitch=klemm(BLICK.pitch+(e.clientY-z.y)*f,-1.25,.6);z.x=e.clientX;z.y=e.clientY});for(const n of ['pointerup','pointercancel'])w.addEventListener(n,()=>z=null)}
@@ -729,7 +790,7 @@ function bild(dt){
  const wohn=S.modus==='wohnung'&&BLICK.art==='raum'&&S.ph!=='titel';if(S.ph==='tour'&&!wohn)TOUR.tick(dt);if(wohn){if(S.ph!=='boden')sichtTick(dt);if(S.ph==='tour')TOUR.tick(dt)}
  if(wohn||S.ph==='tour'){if(BLICK.xr&&BLICK.xr.s!=='NORMAL'){S.verl=(S.verl||0)+dt;if(S.verl>2.5&&(S.ph==='tour'||S.ph==='suche')){S.verl=-6;sag('Langsam bewegen, das Handy sucht den Boden.',3)}}else S.verl=0}
  if(S.ph==='boden'){S.zeit+=dt;const gut=BLICK.art!=='raum'||(BLICK.xr&&BLICK.xr.s==='NORMAL');if(wohn){if((S.zeit>2.5&&gut)||S.zeit>9)TOUR.start()}else if(BLICK.art==='raum'){if((S.zeit>2.5&&gut)||S.zeit>9)TOUR.start()}else if((S.zeit>2.8&&gut)||S.zeit>8)runde(0)}
- else if(S.ph==='legen'){S.s+=dt*(wohn?4:2.3);while(S.s>=S.naechst&&S.naechst<S.weg.L-.1){const u=Math.min(1,S.naechst/S.weg.L),p=S.weg.getPointAt(u),t=S.weg.getTangentAt(u);if(wohn){S.h=WEGE.folge(S.h,p.x,p.z);const s=WEGE.sicht(S.h,p.x,p.z,KAM.position,5)?1:0;SPUR.setz(p.x,p.z,Math.atan2(t.x,t.z),T,S.h,s);if(s)TON.tapp(p)}else{SPUR.setz(p.x,p.z,Math.atan2(t.x,t.z),T);TON.tapp(p)}S.naechst+=.15}if(S.s>=S.weg.L-.12)versteck()}
+ else if(S.ph==='legen'){S.s+=dt*(wohn?4:2.3);while(S.s>=S.naechst&&S.naechst<S.weg.L-.1){const f=S.k.fliegt,da=regel().spur(S.naechst-S.spur0,S.weg.L-S.spur0),laut=q=>f?TON.flatter(q):TON.tapp(q),u=Math.min(1,S.naechst/S.weg.L),p=S.weg.getPointAt(u),t=S.weg.getTangentAt(u);if(wohn){S.h=WEGE.folge(S.h,p.x,p.z);const s=WEGE.sicht(S.h,p.x,p.z,KAM.position,5)?1:0;if(da)SPUR.setz(p.x,p.z,Math.atan2(t.x,t.z),T,S.h,s,f);if(s)laut(p)}else{if(da)SPUR.setz(p.x,p.z,Math.atan2(t.x,t.z),T,-1,1,f);laut(p)}S.naechst+=f?.8:.15}if(S.s>=S.weg.L-.12)versteck()}
  let nah=false,ziel=null;
  if(r)r.g.visible=(r.g.visible||S.weg_)&&!S.verdeckt;if(r)S.weg_=S.verdeckt&&(S.ph==='suche'||S.ph==='fang');
  if(r&&(r.g.visible||S.weg_)){
@@ -738,27 +799,32 @@ function bild(dt){
   if(S.ph==='titel'){ziel=KAM.position;r.schnueff=stufe(.93,.97,Math.sin(T*.4))*1;if(r.schnueff>.2)ziel=null;if(r.freu>0)r.freu=Math.max(0,r.freu-dt*.55)}
   if(S.ph==='suche'){S.wT+=dt;S.rufT=Math.max(0,S.rufT-dt);S.hilfe=Math.max(0,S.hilfe-dt);S.zirpT-=dt;if(S.zirpT<0&&S.tun!=='flitzt'){S.zirpT=5+Math.random()*4;TON.zirp(S.verdeckt?spurZiel(2):r.g.position,S.verdeckt?.4:.8);r.maul=1}
    S.drin=nah?S.drin+dt:0;S.ohne=im?0:S.ohne+dt;
-   if(!S.entdeckt&&S.drin>.2){S.entdeckt=true;TON.zirp(r.g.position,1.3);r.maul=1;sag('Da ist '+S.k.name+'! Halte den Raptor im Kreis.',5);if(S.k.art==='bummel'||S.k.art==='kreis')S.tun=S.k.art;if(S.k.art!=='kreis'&&weit>NAH+.35)kommHer()}
+   if(!S.entdeckt&&S.drin>.2){S.entdeckt=true;TON.zirp(r.g.position,1.3);r.maul=1;sag('Da ist '+S.k.name+'! Halte den Raptor im Kreis.',5);if(S.k.art==='bummel'||S.k.art==='kreis')S.tun=S.k.art;if(S.k.art!=='kreis'&&weit>NAH+.35)kommHer('',false)}
    // Steht eine Wand dazwischen oder sieht man ihn laenger, ohne ihn zu erwischen, kommt er von selbst hervor
    S.sehT=im&&!nah?S.sehT+dt:0;S.wandT-=dt;if(S.wandT<0){S.wandT=.5;if(!S.verdeckt&&S.tun!=='kreis'&&(S.sehT>3||verstellt(m,weit))){if(kommHer(S.entdeckt?null:S.k.name+' kommt zu dir!'))S.sehT=0}}
    if(S.tun==='kommt')v=komm(dt);
-   if(S.tun==='wartet'){const e=S.entdeckt?1:0;r.schnueff+=((e?0:.85*stufe(-.2,.3,Math.sin(S.wT*.8)))-r.schnueff)*Math.min(1,dt*5);if(e){ziel=KAM.position;dreheZu(KAM.position,dt,2.6)}}
+   if(S.tun==='wartet'&&S.k.fliegt){v=kreise(dt);r.schnueff=0;if(S.entdeckt)ziel=KAM.position}
+   else if(S.tun==='wartet'){const e=S.entdeckt?1:0;r.schnueff+=((e?0:.85*stufe(-.2,.3,Math.sin(S.wT*.8)))-r.schnueff)*Math.min(1,dt*5);if(e){ziel=KAM.position;dreheZu(KAM.position,dt,2.6)}}
    else r.schnueff*=Math.max(0,1-dt*6);
    if(S.tun==='bummel'){const w=S.wT*.42,q=S.kamera?.6:1,x=S.basis.x+Math.sin(w)*.42*q,z=S.basis.z+Math.sin(w*2)*.2*q;const halt=Math.sin(S.wT*.55)>.45;if(halt){ziel=KAM.position;dreheZu(KAM.position,dt,2)}else{v=.26;geheZu(x,z,v,dt,true)}}
    if(S.tun==='kreis'&&wohn){S.pT=(S.pT||0)+dt;const L=S.spur.L,q=S.spur.getPointAt(klemm(1-(1.4*(.5-.5*Math.cos(S.pT*.6)))/L,0,1));v=.45;if(Math.hypot(q.x-r.g.position.x,q.z-r.g.position.z)>.06)geheZu(q.x,q.z,v,dt,true);else v=0;if(nah)ziel=KAM.position}
    else if(S.tun==='kreis'){const c=S.kamera?mitte():S.m0,w=Math.atan2(r.g.position.x-c.x,r.g.position.z-c.z)+S.seite*.5,R1=S.kamera?klemm(Math.min(grenze(c,w),grenze(c,w-S.seite*.25),grenze(c,w-S.seite*.5)),.6,1.25):1.4;v=nah?.42:.3;geheZu(c.x+Math.sin(w)*R1,c.z+Math.cos(w)*R1,v,dt,true);if(nah)ziel=KAM.position}
    if(S.tun!=='flitzt'&&S.tun!=='kommt')v=weiche(dt)||v;
-   if(S.tun==='flitzt'){v=S.tempo||1.75;S.s+=v*dt;const u=Math.min(1,S.s/S.weg.L),p=S.weg.getPointAt(u),t=S.weg.getTangentAt(u);r.g.position.copy(p);r.g.rotation.y+=winkel(Math.atan2(t.x,t.z)-r.g.rotation.y)*Math.min(1,dt*14);schrittSpur(v*dt,true);if(u>=1){S.leise=false;S.tun='wartet';S.basis=p.clone();S.wT=0;S.entdeckt=false;S.zirpT=1.2}}
+   if(S.tun==='flitzt'){v=S.tempo||1.75;S.s+=v*dt;const u=Math.min(1,S.s/S.weg.L),p=S.weg.getPointAt(u),t=S.weg.getTangentAt(u);r.g.position.copy(p);r.g.rotation.y+=winkel(Math.atan2(t.x,t.z)-r.g.rotation.y)*Math.min(1,dt*14);schrittSpur(v*dt,true);if(u>=1){S.leise=false;S.tun='wartet';S.basis=p.clone();S.fR=S.wT=0;S.entdeckt=false;S.zirpT=1.2}}
    if(nah&&S.tun!=='flitzt'&&S.drin>.12){const alt=S.p*10|0;S.p+=dt/S.k.halt;if((S.p*10|0)>alt)TON.stufe(S.p);if(S.flitz>0&&S.p>.55){S.p=.2;flitzWeg()}else if(S.p>=1)fang()}else S.p=Math.max(0,S.p-dt*.3);
    if(S.ohne>(wohn?35:16)&&!S.erinnert){S.erinnert=true;sag('Drück auf Rufen, dann antwortet '+S.k.name+'.',5)}if(im)S.erinnert=false}
   if(S.ph==='fang'){S.zeit+=dt;ziel=KAM.position;weiche(dt);dreheZu(KAM.position,dt,6);r.schnueff=0;if(S.zeit>1.9&&!S.fotos[S.i]?.length)S.knips=true;if(S.zeit>2.7){r.freu=.0;karte()}}
   if(S.ph==='karte'){ziel=KAM.position;r.freu=Math.max(0,r.freu-dt)}
+  if(S.k.fliegt&&S.ph!=='titel')hoehe(dt);
   r.tick(dt,v,ziel);const f=S.fern||0;S.fern=S.ph==='titel'||d<(f?.9:1)?0:d<(f>1?1.5:1.6)?1:2;r.fellStufe(Math.min(GUETE.fell,[LAGEN,6,4][S.fern])); // von weitem reicht weniger Fell
   // Pfeil am Rand, wenn lange nichts zu sehen ist oder gerufen wurde
-  let zeigP=S.hilfe>0||S.ohne>11,pvor=vor;if(wohn&&S.ph==='suche'&&S.verdeckt){B2.copy(spurZiel()).applyMatrix4(KAM.matrixWorldInverse);C2.copy(B2).applyMatrix4(KAM.projectionMatrix);pvor=B2.z<0;const da=pvor&&Math.abs(C2.x)<.9&&Math.abs(C2.y)<1;S.zielT=da?0:S.zielT+dt;zeigP=!da&&(S.hilfe>0||S.zielT>4)}
-  const pf=S.ph==='suche'&&!im&&zeigP;$('pfeil').classList.toggle('an',pf);if(pf){let x=B2.x,y=B2.y;if(!pvor){y=0;x=x>=0?1:-1}const w=Math.atan2(-y,x);$('pfeil').style.transform=`translate(${innerWidth/2+Math.cos(w)*(innerWidth/2-52)}px,${innerHeight/2+Math.sin(w)*(innerHeight/2-190)}px) rotate(${w}rad)`}
+  const pfeil=regel().pfeil;let zeigP=S.hilfe>0||S.ohne>pfeil[0],pvor=vor;if(wohn&&S.ph==='suche'&&S.verdeckt){B2.copy(spurZiel()).applyMatrix4(KAM.matrixWorldInverse);C2.copy(B2).applyMatrix4(KAM.projectionMatrix);pvor=B2.z<0;const da=pvor&&Math.abs(C2.x)<.9&&Math.abs(C2.y)<1;S.zielT=da?0:S.zielT+dt;zeigP=!da&&(S.hilfe>0||S.zielT>pfeil[1]);
+   if(da&&S.hilfe>0&&S.level>2){zeigP=true;B2.set(C2.x*.6,1,-1)}} // geradeaus, wo keine Spur mehr liegt
+  // Bei steil gesenktem Handy liegt ein fliegendes Tier rechnerisch hinter der Kamera, ist aber oben. Zeigt das Handy nach oben
+  // (elements[9]<0), stimmt 'hinten' dagegen, und der Pfeil geht wie sonst nach links oder rechts
+  const pf=S.ph==='suche'&&!im&&zeigP;$('pfeil').classList.toggle('an',pf);if(pf){let x=B2.x,y=B2.y;if(!pvor&&(B2.z>y||KAM.matrixWorld.elements[9]<0)){y=0;x=x>=0?1:-1}const w=Math.atan2(-y,x);$('pfeil').style.transform=`translate(${innerWidth/2+Math.cos(w)*(innerWidth/2-52)}px,${innerHeight/2+Math.sin(w)*(innerHeight/2-190)}px) rotate(${w}rad)`}
   // Schatten und Licht
-  const g=r.g.position,h=r.hopp||0;FLECK.visible=SCHATTEN.visible=!S.verdeckt;if(!S.kamera)SCHATTEN.visible=false;FLECK.position.set(g.x,.004,g.z);FLECK.rotation.y=r.g.rotation.y;FLECK.scale.set(.20*r.gr/.29,1,.40*r.gr/.29);FLECK.material.opacity=.75*(1-klemm(h*5,0,.7));SCHATTEN.position.set(g.x,.0025,g.z);sonneAuf(S.kamera?g:B2.set(g.x,0,g.z),S.kamera?.75:1.5)
+  const g=r.g.position,h=r.hopp||0;FLECK.visible=SCHATTEN.visible=!S.verdeckt;if(!S.kamera||S.k.fliegt)SCHATTEN.visible=false;FLECK.position.set(g.x,.004,g.z);FLECK.rotation.y=r.g.rotation.y;FLECK.scale.set(.20*r.gr/.29,1,.40*r.gr/.29);FLECK.material.opacity=S.k.fliegt?.3:.75*(1-klemm(h*5,0,.7));SCHATTEN.position.set(g.x,.0025,g.z);sonneAuf(S.kamera?g:B2.set(g.x,0,g.z),S.kamera?.75:1.5)
  }else{FLECK.visible=false;$('pfeil').classList.toggle('an',S.ph==='tour'&&!!TOUR.pfeil)}
  if(S.kamera&&S.ph!=='titel'){const l=BLICK.hell;R.toneMappingExposure=misch(.42,1.22,stufe(.05,.62,l));const t=BLICK.ton;SONNE.color.setRGB(misch(1,t[0],.7),misch(.96,t[1],.7),misch(.9,t[2],.7));SPUR.m.uniforms.uHell.value=misch(.45,1.1,stufe(.05,.6,l));SCHATTEN.material.opacity=misch(.2,.4,l)}else{R.toneMappingExposure=1.02;SONNE.color.set(0xfff1dd);SPUR.m.uniforms.uHell.value=1}
  const f=S.ph==='fang'?1:S.p;$('ring').style.setProperty('--p',(f*578).toFixed(0));$('ring').style.setProperty('--o',f>.01?1:0);$('ring').classList.toggle('nah',nah&&S.ph==='suche');$('ring').style.visibility=S.ph==='suche'||S.ph==='legen'||S.ph==='tour'&&(TOUR.s==='waende'||TOUR.s==='boden')?'':'hidden';$('bRuf').disabled=S.ph!=='suche'||S.rufT>0;
@@ -768,6 +834,7 @@ function bild(dt){
 let RING=110;function ringMass(){RING=klemm(Math.min(innerWidth,innerHeight)*.31,92,190);$('ring').style.setProperty('--r',RING*2+'px')}addEventListener('resize',ringMass);ringMass();
 BLICK.onBild=dt=>{if(S.ph!=='laden'&&!S.wartet)bild(dt)};
 groesse();
+WEITER.lies();S.level=WEITER.hoch;
 ladeRaptor().then(()=>{titel();zeig('warte',false)}).catch(e=>{$('wText').textContent='Der Raptor schläft noch. Bitte die Seite neu laden.';console.error(e)});
 </script>
 </body>
