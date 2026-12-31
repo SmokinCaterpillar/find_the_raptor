@@ -660,7 +660,7 @@ const LEVEL=[
  {wer:GLEITER,spur:()=>true,pfeil:[20,12],tipp:'Folge den Federn!'},
  {wer:[KINDER[0],GLEITER[0],KINDER[2],GLEITER[4],KINDER[3]],spur:(s,L)=>s<L/2,pfeil:[30,20],flucht:1,tipp:'Die Spur hört mittendrin auf!'},
  {wer:[GLEITER[1],KINDER[1],GLEITER[2],KINDER[4],GLEITER[3]],spur:()=>false,pfeil:[Infinity,Infinity],flucht:2,tipp:'Es gibt keine Spur! Hör genau hin oder drück auf Rufen.'}];
-const regel=()=>LEVEL[S.level];
+const regel=()=>LEVEL[S.level],tipp=k=>regel().tipp+(k.fliegt&&S.level<4?' Schau nach oben!':'');
 // Das hoechste erreichte Level (0 bis 4) bleibt auf dem Handy, gespeichert als 1 bis 5. Ohne Speicher faengt man vorn an
 const WEITER={hoch:0,lies(){let n=0;try{n=parseInt(localStorage.getItem('raptor-level'))||0}catch(e){}this.hoch=klemm(n-1,0,4)},merk(n){n=Math.min(n,4);if(n<=this.hoch)return;this.hoch=n;try{localStorage.setItem('raptor-level',n+1)}catch(e){}}};
 const S={level:0,ph:'laden',i:0,r:null,k:null,p:0,zeit:0,fotos:[],ohne:0,drin:0,entdeckt:false,rufT:0,zirpT:5,kamera:false};
@@ -699,7 +699,7 @@ let gestenFrage=0;async function starten(kamera){
   if(XRDA){const ok=await frist(XRDA,15000);BLICK.ohneRaum=!ok||!raumGeht()}
   try{await BLICK.start({kamera:true})}catch(e){S.wartet=false;BLICK.stopp();BLICK.setz('wisch');zeig('warte',false);titel();return appHinweis(e&&e.name==='NotFoundError'?'Hier ist keine Kamera zu finden.':location.protocol==='https:'?'Die Kamera ging nicht an.':'Als Datei geöffnet bekommt das Spiel hier keine Kamera.')}
  }else await BLICK.start({kamera:false});
- S.wartet=false;GUETE.neu();S.kamera=kamera;zeig('warte',false);zeig('titel',false);zeig('hud',true);zeig('live',kamera);zeig('bRuf',true);if(kamera)wach();if(BLICK.art!=='raum'){if(kamera&&S.modus==='wohnung')setTimeout(()=>sag('Auf diesem Handy klappt leider nur ein Zimmer. '+regel().tipp,6),3200);S.modus='zimmer'}zeig('bGeh',BLICK.art==='wisch');zimmerAn(!kamera);S.fotos=[];S.i=0;nest();if(KAM.view)KAM.clearViewOffset();BLICK.tick(1,false);
+ S.wartet=false;GUETE.neu();S.kamera=kamera;zeig('warte',false);zeig('titel',false);zeig('hud',true);zeig('live',kamera);zeig('bRuf',true);if(kamera)wach();if(BLICK.art!=='raum'){if(kamera&&S.modus==='wohnung')setTimeout(()=>sag('Auf diesem Handy klappt leider nur ein Zimmer. '+tipp(regel().wer[0]),6),3200);S.modus='zimmer'}zeig('bGeh',BLICK.art==='wisch');zimmerAn(!kamera);S.fotos=[];S.i=0;nest();if(KAM.view)KAM.clearViewOffset();BLICK.tick(1,false);
  if(kamera&&BLICK.art!=='wisch'){S.ph='boden';S.zeit=0;S.r&&(S.r.g.visible=false);SPUR.leer();sag(BLICK.art==='raum'?'Zeig mit dem Handy auf den Boden und beweg es langsam.':'Zeig mit dem Handy auf den Boden und dreh dich langsam.',99)}else runde(0)}
 
 // Bildschirm anlassen, sonst geht beim Suchen die Orientierung verloren
@@ -730,7 +730,7 @@ function plan(m,w0,seite,winkel,r0,r1,vor,start){if(!S.kamera)return bogen(m,w0,
   if(k<bk){bk=k;best=[se,wi,a,e]}}
  S.seite=best[0];return bogen(m,w0,best[0],best[1],best[2],best[3],vor,G,start)}
 function runde(i){S.i=i;const k=regel().wer[i];nest();neuerRaptor(k);S.r.g.visible=false;SPUR.leer();SPUR.abschnitt(k.feder);S.verdeckt=false;S.seite=Math.random()<.5?1:-1;const [r0,r1]=RADIUS();if(S.modus==='wohnung')rundeW();else S.weg=plan(mitte(),vorne(),S.seite,k.winkel*(.92+Math.random()*.16),r0,r1,true);S.spur=S.weg;
- S.ph='legen';S.s=0;S.spur0=S.naechst=S.modus==='wohnung'?Math.min(.7,S.weg.L*.3):.05;S.gelaufen=0;S.tief=S.leise=false;S.p=0;S.drin=0;S.entdeckt=false;S.ohne=0;S.flitz=regel().flucht??k.flitz??0;S.zirpT=2.5;S.rufT=0;S.hilfe=0;sag((i?'':'Level '+(S.level+1)+'! ')+k.name+(k.fliegt?' ist ausgeflogen. ':' ist ausgebüxt. ')+regel().tipp+(k.fliegt&&S.level<4?' Schau nach oben!':''),i&&S.level<4?6:8);TON.zirp(S.weg.getPointAt(0))}
+ S.ph='legen';S.s=0;S.spur0=S.naechst=S.modus==='wohnung'?Math.min(.7,S.weg.L*.3):.05;S.gelaufen=0;S.tief=S.leise=false;S.p=0;S.drin=0;S.entdeckt=false;S.ohne=0;S.flitz=regel().flucht??k.flitz??0;S.zirpT=2.5;S.rufT=0;S.hilfe=0;sag((i?'':'Level '+(S.level+1)+'! ')+k.name+(k.fliegt?' ist ausgeflogen. ':' ist ausgebüxt. ')+tipp(k),i&&S.level<4?6:8);TON.zirp(S.weg.getPointAt(0))}
 function versteck(){if(S.modus==='wohnung'){S.h=S.ei.h;EI.schaleAn(S.k,S.weg.getPointAt(1),0)}const e=S.weg,p=e.getPointAt(1),t=e.getTangentAt(1),g=S.r.g;g.position.copy(p);g.rotation.y=Math.atan2(t.x,t.z);g.visible=true;S.basis=p.clone();S.fR=0;S.fw=Math.random()*TAU;S.y=flugHoehe();if(S.k.fliegt)g.position.y=S.y;S.m0=mitte();S.wandT=.6;S.sehT=0;S.nahe=NAH;S.gekommen=false;S.ph='suche';S.tun='wartet';S.wT=0;S.strecke=0}
 function schrittSpur(d,laut){const g=S.r.g,f=S.k.fliegt,l=S.tun==='flitzt';S.gelaufen+=d;S.strecke+=d;if(S.strecke<=(f?.4:.125))return;S.strecke=0;
  if(!S.leise&&regel().spur(l?S.s:S.gelaufen,l?S.weg.L:Infinity)&&(!f||(S.feder=!S.feder)))SPUR.setz(g.position.x,g.position.z,g.rotation.y,S.t,S.modus==='wohnung'?S.h:-1,S.verdeckt?0:1,f);if(laut)f?TON.flatter(g.position):TON.tapp(g.position)}
@@ -820,7 +820,8 @@ function bild(dt){
   // Pfeil am Rand, wenn lange nichts zu sehen ist oder gerufen wurde
   const pfeil=regel().pfeil;let zeigP=S.hilfe>0||S.ohne>pfeil[0],pvor=vor;if(wohn&&S.ph==='suche'&&S.verdeckt){B2.copy(spurZiel()).applyMatrix4(KAM.matrixWorldInverse);C2.copy(B2).applyMatrix4(KAM.projectionMatrix);pvor=B2.z<0;const da=pvor&&Math.abs(C2.x)<.9&&Math.abs(C2.y)<1;S.zielT=da?0:S.zielT+dt;zeigP=!da&&(S.hilfe>0||S.zielT>pfeil[1]);
    if(da&&S.hilfe>0&&S.level>2){zeigP=true;B2.set(C2.x*.6,1,-1)}} // geradeaus, wo keine Spur mehr liegt
-  const pf=S.ph==='suche'&&!im&&zeigP;$('pfeil').classList.toggle('an',pf);if(pf){let x=B2.x,y=B2.y;if(!pvor){y=0;x=x>=0?1:-1}const w=Math.atan2(-y,x);$('pfeil').style.transform=`translate(${innerWidth/2+Math.cos(w)*(innerWidth/2-52)}px,${innerHeight/2+Math.sin(w)*(innerHeight/2-190)}px) rotate(${w}rad)`}
+  // Bei steil gesenktem Handy liegt ein fliegendes Tier rechnerisch hinter der Kamera, ist aber oben. Nur was mehr hinten als oben ist, bekommt links oder rechts
+  const pf=S.ph==='suche'&&!im&&zeigP;$('pfeil').classList.toggle('an',pf);if(pf){let x=B2.x,y=B2.y;if(!pvor&&B2.z>y){y=0;x=x>=0?1:-1}const w=Math.atan2(-y,x);$('pfeil').style.transform=`translate(${innerWidth/2+Math.cos(w)*(innerWidth/2-52)}px,${innerHeight/2+Math.sin(w)*(innerHeight/2-190)}px) rotate(${w}rad)`}
   // Schatten und Licht
   const g=r.g.position,h=r.hopp||0;FLECK.visible=SCHATTEN.visible=!S.verdeckt;if(!S.kamera||S.k.fliegt)SCHATTEN.visible=false;FLECK.position.set(g.x,.004,g.z);FLECK.rotation.y=r.g.rotation.y;FLECK.scale.set(.20*r.gr/.29,1,.40*r.gr/.29);FLECK.material.opacity=S.k.fliegt?.3:.75*(1-klemm(h*5,0,.7));SCHATTEN.position.set(g.x,.0025,g.z);sonneAuf(S.kamera?g:B2.set(g.x,0,g.z),S.kamera?.75:1.5)
  }else{FLECK.visible=false;$('pfeil').classList.toggle('an',S.ph==='tour'&&!!TOUR.pfeil)}
