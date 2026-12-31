@@ -216,7 +216,7 @@ class Raptor{
   this.schopf.forEach((f,i)=>{f.rotation.x=-1.02-Math.abs(i-3)*.04+.55*Math.max(this.freu,ziel?.35:0)+Math.sin(T*3+i)*.03});
   this.faecher.forEach((f,i)=>{f.rotation.y=-(i-4)/4*(.62+.45*this.freu)});
   this.zw-=dt;if(this.zw<-.16)this.zw=1.5+Math.random()*3.5;const zu=this.zw<0?Math.sin((-this.zw)/.16*Math.PI):0;for(const q of this.lid)q.rotation.x=-.62+zu*1.5+this.freu*.35}
- fellStufe(n){this.fell.forEach((s,i)=>s.visible=n>=LAGEN||(i*n/LAGEN|0)!==((i-1)*n/LAGEN|0))}
+ fellStufe(n){this.fell.forEach((s,i)=>s.visible=((i+1)*n/LAGEN|0)!==(i*n/LAGEN|0))}
 }
 const _v=new V3();
 </script>
@@ -230,11 +230,15 @@ const SZ=new THREE.Scene(),KAM=new THREE.PerspectiveCamera(60,1,.05,30);KAM.rota
 let DPR=1;function groesse(){DPR=Math.min(devicePixelRatio||1,2)*GUETE.k;R.setPixelRatio(DPR);R.setSize(innerWidth,innerHeight,false);KAM.aspect=innerWidth/innerHeight}
 // Langsame Handys: Stufe fuer Stufe weniger Bildpunkte und Fell, sobald es unter etwa 45 Bilder pro Sekunde faellt.
 // Bringt das nichts und laufen rund 30, bremst nicht das Spiel, sondern z. B. der Stromsparmodus: dann zurueck auf Stufe 1.
-const GUETE={k:1,n:0,fell:LAGEN,STUFEN:[[1,LAGEN],[.8,6],[.66,5],[.55,4]],t:[],pause:0,erst:0,fest:false,
- setz(n){this.n=n;[this.k,this.fell]=this.STUFEN[n];groesse();if(BLICK._gr&&BLICK.xr)BLICK._gr()},
- miss(dt){if((this.pause-=dt)>0)return;const j=performance.now();if(!this.t.length)this.seit=j;this.t.push(dt);if(this.t.length<30&&(this.t.length<4||j-this.seit<1000))return;const m=this.t.sort((a,b)=>a-b)[this.t.length>>1];this.t=[];
+// Jeder Spielstart misst neu, denn Titelbild und Kamera kosten verschieden viel, und das Laden soll nicht zaehlen.
+const GUETE={k:1,n:0,fell:LAGEN,STUFEN:[[1,LAGEN],[.8,5],[.66,4],[.55,3]],t:[],bis:0,erst:0,fest:false,lahm:0,
+ neu(){Object.assign(this,{t:[],bis:performance.now()+1500,erst:0,fest:false,lahm:0});if(this.n)this.setz(0)},
+ // Das Kamerabild ist hier schon gezeichnet, und eine neue Groesse leert es. Darum erst nach dem Bild
+ setz(n){this.n=n;[this.k,this.fell]=this.STUFEN[n];groesse();setTimeout(()=>BLICK._gr&&BLICK.xr&&BLICK._gr(),0)},
+ miss(dt){const j=performance.now();if(j<this.bis)return;if(!this.t.length)this.seit=j;this.t.push(dt);if(this.t.length<30&&(this.t.length<4||j-this.seit<1000))return;const m=this.t.sort((a,b)=>a-b)[this.t.length>>1];this.t=[];
   if(this.n===3&&!this.fest){this.fest=true;if(m>this.erst*.92&&m<.036)this.setz(1);return}
-  if(m>(this.fest?.036:.0225)&&this.n<3){this.erst=this.erst||m;this.setz(this.n+1);this.pause=.3}}};
+  if(m<(this.fest?.036:.0225)){this.lahm=0;return}
+  if(this.n<3&&(this.n||++this.lahm>1)){this.erst=this.erst||m;this.setz(this.n+1);this.bis=j+300}}};
 { // Umgebungslicht: ein heller Raum mit Fenster und Deckenlampe
  const s=new THREE.Scene(),b=(w,h,d,x,y,z,c,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);s.add(m)};
  b(20,10,20,0,3,0,'#b9ab98',.55);b(20,.1,20,0,-1.9,0,'#7a5a3c',.5);b(5,.1,5,0,7.8,0,'#fff3df',7);b(.1,5,6,-9.8,4,0,'#dfeaff',7);b(6,3,.1,2,3,9.8,'#ffe7c8',2);
@@ -387,7 +391,7 @@ const BLICK={art:null,video:null,hell:.5,ton:[1,1,1],bereit:false,yaw:0,pitch:-.
  async film(s,lage){const v=$('film');v.srcObject=s;this.strom=s;v.hidden=false;try{await v.play()}catch(e){}this.video=v;s.getVideoTracks()[0].addEventListener('ended',()=>{if(this.strom===s)this.verloren=true});this.setz(lage?'dreh':'wisch')},
  setz(art){this.art=art;this.bereit=true;this.schub=0;this.pos.set(0,art==='wisch'&&!this.video?1.05:HOEHE,0);this.yaw=0;this.pitch=-.46;if(!this._uhr)this.uhr()},
  uhr(){let l=performance.now();const f=t=>{if(this.art==='raum'){this._uhr=0;return}this._uhr=requestAnimationFrame(f);const dt=Math.min(.05,(t-l)/1000);l=t;this.onBild&&this.onBild(dt)};this._uhr=requestAnimationFrame(f)},
- raum(){const c=$('xr');c.hidden=false;const gr=()=>{const d=Math.min(devicePixelRatio||1,2)*(GUETE.n>2?.65:1);c.width=innerWidth*d;c.height=innerHeight*d};gr();this._gr=gr;addEventListener('resize',gr);
+ raum(){const c=$('xr');c.hidden=false;const gr=()=>{const d=Math.min(devicePixelRatio||1,2)*(GUETE.n>2?.65:1),w=innerWidth*d|0,h=innerHeight*d|0;if(c.width!==w||c.height!==h){c.width=w;c.height=h}};gr();this._gr=gr;addEventListener('resize',gr);
   return new Promise((ok,no)=>{let fertig=false,letzt=performance.now();const aus=setTimeout(()=>{if(!fertig)no(new Error('Raumerkennung antwortet nicht'))},14000);
    const X=window.XR8;X.XrController.configure({scale:'responsive',disableWorldTracking:false,enableLighting:false,enableWorldPoints:true});
    const mein={name:'raptor',
@@ -561,12 +565,12 @@ let gestenFrage=0;async function starten(kamera){
   if(XRDA){const ok=await frist(XRDA,15000);BLICK.ohneRaum=!ok||!raumGeht()}
   try{await BLICK.start({kamera:true})}catch(e){S.wartet=false;BLICK.stopp();BLICK.setz('wisch');zeig('warte',false);titel();return appHinweis(e&&e.name==='NotFoundError'?'Hier ist keine Kamera zu finden.':location.protocol==='https:'?'Die Kamera ging nicht an.':'Als Datei geöffnet bekommt das Spiel hier keine Kamera.')}
  }else await BLICK.start({kamera:false});
- S.wartet=false;S.kamera=kamera;zeig('warte',false);zeig('titel',false);zeig('hud',true);zeig('live',kamera);zeig('bRuf',true);if(kamera)wach();if(BLICK.art!=='raum'){if(kamera&&S.modus==='wohnung')setTimeout(()=>sag('Auf diesem Handy klappt leider nur ein Zimmer. Folge den Fußspuren!',6),3200);S.modus='zimmer'}zeig('bGeh',BLICK.art==='wisch');zimmerAn(!kamera);S.fotos=[];S.i=0;nest();if(KAM.view)KAM.clearViewOffset();BLICK.tick(1,false);
+ S.wartet=false;GUETE.neu();S.kamera=kamera;zeig('warte',false);zeig('titel',false);zeig('hud',true);zeig('live',kamera);zeig('bRuf',true);if(kamera)wach();if(BLICK.art!=='raum'){if(kamera&&S.modus==='wohnung')setTimeout(()=>sag('Auf diesem Handy klappt leider nur ein Zimmer. Folge den Fußspuren!',6),3200);S.modus='zimmer'}zeig('bGeh',BLICK.art==='wisch');zimmerAn(!kamera);S.fotos=[];S.i=0;nest();if(KAM.view)KAM.clearViewOffset();BLICK.tick(1,false);
  if(kamera&&BLICK.art!=='wisch'){S.ph='boden';S.zeit=0;S.r&&(S.r.g.visible=false);SPUR.leer();S.rund=new Set();sag(S.modus==='wohnung'?'Zeig mit dem Handy auf den Boden und beweg es langsam.':BLICK.art==='raum'?'Dreh dich einmal langsam im Kreis, damit der Raptor euer Zimmer kennenlernt.':'Zeig mit dem Handy auf den Boden und dreh dich langsam.',99)}else runde(0)}
 
 // Bildschirm anlassen, sonst geht beim Suchen die Orientierung verloren
 let WACH=null;async function wach(){try{WACH=await navigator.wakeLock.request('screen')}catch(e){}}
-function titel(){BLICK.stopp();try{WACH&&WACH.release()}catch(e){}WACH=null;EI.weg();S.verdeckt=false;for(const i of ['bEi','plan','bFertig','kEier'])zeig(i,false);BLICK.setz('wisch');S.ph='titel';zeig('hud',false);zeig('karte',false);zeig('titel',true);zeig('tStart',true);zeig('tApp',false);zimmerAn(true);neuerRaptor(KINDER[0]);S.r.g.position.set(-.35,0,-.45);S.r.g.rotation.y=.55;SPUR.leer();SPUR.abschnitt('#ffd24a');for(let i=0;i<11;i++){const t=i/10;SPUR.setz(misch(-1.5,-.42,t),misch(-1.75,-.62,t)+Math.sin(t*3)*.22,.7,S.t-20+i*.01)}if(STAND.camera==='unavailable')appHinweis();
+function titel(){GUETE.neu();BLICK.stopp();try{WACH&&WACH.release()}catch(e){}WACH=null;EI.weg();S.verdeckt=false;for(const i of ['bEi','plan','bFertig','kEier'])zeig(i,false);BLICK.setz('wisch');S.ph='titel';zeig('hud',false);zeig('karte',false);zeig('titel',true);zeig('tStart',true);zeig('tApp',false);zimmerAn(true);neuerRaptor(KINDER[0]);S.r.g.position.set(-.35,0,-.45);S.r.g.rotation.y=.55;SPUR.leer();SPUR.abschnitt('#ffd24a');for(let i=0;i<11;i++){const t=i/10;SPUR.setz(misch(-1.5,-.42,t),misch(-1.75,-.62,t)+Math.sin(t*3)*.22,.7,S.t-20+i*.01)}if(STAND.camera==='unavailable')appHinweis();
  try{const t=+sessionStorage.getItem('raptor-los');if(t&&Date.now()-t<180000)$('tText').textContent='Kamera erlaubt! Jetzt noch einmal tippen, dann geht es los.';sessionStorage.removeItem('raptor-los')}catch(e){}}
 
 // Der erste Raptor behaelt seine Materialien: Sonst wirft three.js die Shader weg und baut sie bei jedem Raptor neu (Ruckler)
@@ -661,7 +665,7 @@ function bild(dt){
    if(S.ohne>(wohn?35:16)&&!S.erinnert){S.erinnert=true;sag('Drück auf Rufen, dann antwortet '+S.k.name+'.',5)}if(im)S.erinnert=false}
   if(S.ph==='fang'){S.zeit+=dt;ziel=KAM.position;weiche(dt);dreheZu(KAM.position,dt,6);r.schnueff=0;if(S.zeit>1.9&&!S.fotos[S.i]?.length)S.knips=true;if(S.zeit>2.7){r.freu=.0;karte()}}
   if(S.ph==='karte'){ziel=KAM.position;r.freu=Math.max(0,r.freu-dt)}
-  r.tick(dt,v,ziel);r.fellStufe(Math.min(GUETE.fell,S.ph==='titel'||d<1?LAGEN:d<1.6?7:5));
+  r.tick(dt,v,ziel);const f=S.fern||0;S.fern=S.ph==='titel'||d<(f?.9:1)?0:d<(f>1?1.5:1.6)?1:2;r.fellStufe(Math.min(GUETE.fell,[LAGEN,6,4][S.fern])); // von weitem reicht weniger Fell
   // Pfeil am Rand, wenn lange nichts zu sehen ist oder gerufen wurde
   let zeigP=S.hilfe>0||S.ohne>11,pvor=vor;if(wohn&&S.ph==='suche'&&S.verdeckt){B2.copy(spurZiel()).applyMatrix4(KAM.matrixWorldInverse);C2.copy(B2).applyMatrix4(KAM.projectionMatrix);pvor=B2.z<0;const da=pvor&&Math.abs(C2.x)<.9&&Math.abs(C2.y)<1;S.zielT=da?0:S.zielT+dt;zeigP=!da&&(S.hilfe>0||S.zielT>4)}
   const pf=S.ph==='suche'&&!im&&zeigP;$('pfeil').classList.toggle('an',pf);if(pf){let x=B2.x,y=B2.y;if(!pvor){y=0;x=x>=0?1:-1}const w=Math.atan2(-y,x);$('pfeil').style.transform=`translate(${innerWidth/2+Math.cos(w)*(innerWidth/2-52)}px,${innerHeight/2+Math.sin(w)*(innerHeight/2-190)}px) rotate(${w}rad)`}
@@ -670,7 +674,7 @@ function bild(dt){
  }else{FLECK.visible=false;if(S.ph==='tour')SCHATTEN.visible=true;$('pfeil').classList.remove('an')}
  if(S.kamera&&S.ph!=='titel'){const l=BLICK.hell;R.toneMappingExposure=misch(.42,1.22,stufe(.05,.62,l));const t=BLICK.ton;SONNE.color.setRGB(misch(1,t[0],.7),misch(.96,t[1],.7),misch(.9,t[2],.7));SPUR.m.uniforms.uHell.value=misch(.45,1.1,stufe(.05,.6,l));SCHATTEN.material.opacity=misch(.2,.4,l)}else{R.toneMappingExposure=1.02;SONNE.color.set(0xfff1dd);SPUR.m.uniforms.uHell.value=1}
  const f=S.ph==='fang'?1:S.p;$('ring').style.setProperty('--p',(f*578).toFixed(0));$('ring').style.setProperty('--o',f>.01?1:0);$('ring').classList.toggle('nah',nah&&S.ph==='suche');$('ring').style.visibility=S.ph==='suche'||S.ph==='legen'||S.ph==='boden'&&BLICK.art==='raum'?'':'hidden';$('bRuf').disabled=S.ph!=='suche'||S.rufT>0;
- konfettiTick(dt);R.shadowMap.autoUpdate=!GUETE.n;R.shadowMap.needsUpdate=S.gerade=!S.gerade;R.render(SZ,KAM);
+ konfettiTick(dt);R.render(SZ,KAM);
  if(S.knips){S.knips=false;S.fotos[S.i]=knips()||' ';TON.foto();const b=$('blitz');b.classList.remove('an');void b.offsetWidth;b.classList.add('an')}
 }
 let RING=110;function ringMass(){RING=klemm(Math.min(innerWidth,innerHeight)*.31,92,190);$('ring').style.setProperty('--r',RING*2+'px')}addEventListener('resize',ringMass);ringMass();
