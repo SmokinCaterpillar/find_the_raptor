@@ -466,10 +466,10 @@ const WEGE={k:[],akt:-1,letzt:null,d:null,vor:null,
 // auch bei weissen Waenden. Auf Bildpunkte allein ist kein Verlass: An einer glatten Wand findet die Raumerkennung keine.
 const ZI={N:24,G:.1,B:400,l:[],tueren:[],
  leer(){this.l=[];this.tueren=[];this.raum=new Int8Array(this.B*this.B).fill(-1);this.rand=new Float32Array(this.B*this.B)},
- neu(p){this.l.push({x:p.x,z:p.z,r:new Float32Array(this.N),n:new Uint16Array(this.N),s:Array.from({length:this.N},()=>[]),p:null})},
- // Ein Zielpunkt am Boden. Wer noch einmal hinzielt, korrigiert den alten Wert. Neben einer offenen Tuer trifft man mal die Wand,
- // mal das Zimmer dahinter: Ein Mittelwert waere keins von beiden, darum gilt ein naher Wert
- mess(q,x,z){const i=(Math.round(Math.atan2(x-q.x,z-q.z)/TAU*this.N)+this.N)%this.N,d=Math.hypot(x-q.x,z-q.z);const l=q.s[i];q.n[i]++;l.push(d);if(l.length>30)l.shift();q.r[i]=[...l].sort((a,b)=>a-b)[l.length*.3|0]},
+ neu(p){this.l.push({x:p.x,z:p.z,r:new Float32Array(this.N),n:new Uint16Array(this.N),p:null})},
+ // Ein Zielpunkt am Boden. Wer noch einmal hinzielt, korrigiert den alten Wert. Ein naher Wert statt des Mittels waere neben
+ // offenen Tueren genauer, merkt sich aber auch den ersten Blick auf den Boden: Dort bekam der Umriss eine Delle
+ mess(q,x,z){const i=(Math.round(Math.atan2(x-q.x,z-q.z)/TAU*this.N)+this.N)%this.N,d=Math.hypot(x-q.x,z-q.z);q.r[i]=q.n[i]++?q.r[i]+(d-q.r[i])*.2:d},
  stand(q){return q.n.filter(n=>n>3).length/this.N},
  ecke(q,i,r=q.r[i]){const w=i/this.N*TAU;return [q.x+Math.sin(w)*r,q.z+Math.cos(w)*r]},
  // Hat die Raumerkennung auf dem Weg zum Umriss etwas gesehen? Schmaler als KARTE.wand, sonst stoert im Flur die Seitenwand
@@ -482,8 +482,9 @@ const ZI={N:24,G:.1,B:400,l:[],tueren:[],
  luecken(q){const N=this.N,e=i=>this.ecke(q,(i+N)%N);for(let n=1;n<6;n++)for(let i=0;i<N;i++){const j=(i+n+1)%N,a=e(i),b=e(j),m=Math.max(q.r[i],q.r[j]),ex=b[0]-a[0],ez=b[1]-a[1],l=Math.hypot(ex,ez);if(l>1+m*.4)continue;
    const wand=(p,o)=>{const x=o[0]-p[0],z=o[1]-p[1];return Math.abs(x*ex+z*ez)>.85*l*Math.hypot(x,z)};if(!wand(e(i-1),a)&&!wand(b,e(j+1)))continue;let raus=true;for(let k=1;k<=n;k++)raus=raus&&q.r[(i+k)%N]>m*1.2+.2;if(!raus)continue;
    for(let k=1;k<=n;k++){const w=(i+k)%N/N*TAU,dx=Math.sin(w),dz=Math.cos(w);q.r[(i+k)%N]=Math.max(.4,((a[0]-q.x)*ez-(a[1]-q.z)*ex)/(dx*ez-dz*ex))}}},
- // Durch offene Tueren zielt man ins naechste Zimmer. Darum endet jeder Umriss an den Tueren, durch die man gegangen ist
- bauen(){this.raum.fill(-1);this.rand.fill(0);this.l.forEach((q,n)=>{if(!q.p)return;const r=[...q.r];for(const t of this.tueren)if(t.a===n||t.b===n){const v=(t.x-q.x)*t.ex+(t.z-q.z)*t.ez;for(let i=0;i<this.N;i++){const w=i/this.N*TAU,c=Math.sin(w)*t.ex+Math.cos(w)*t.ez,k=v/c;if(k>.2&&k<r[i]&&Math.hypot(q.x+Math.sin(w)*k-t.x,q.z+Math.cos(w)*k-t.z)<.8)r[i]=k}}
+ // Durch offene Tueren zielt man ins naechste Zimmer. Darum endet jeder Umriss an den Tueren, durch die man gegangen ist.
+ // Auf beiden Seiten dasselbe Zimmer heisst: zu frueh getippt, oder die Umrisse ueberlappen. Dann wird nichts abgeschnitten
+ bauen(){this.raum.fill(-1);this.rand.fill(0);this.l.forEach((q,n)=>{if(!q.p)return;const r=[...q.r];for(const t of this.tueren)if(t.a!==t.b&&(t.a===n||t.b===n)){const v=(t.x-q.x)*t.ex+(t.z-q.z)*t.ez;for(let i=0;i<this.N;i++){const w=i/this.N*TAU,c=Math.sin(w)*t.ex+Math.cos(w)*t.ez,k=v/c;if(k>.2&&k<r[i]&&Math.hypot(q.x+Math.sin(w)*k-t.x,q.z+Math.cos(w)*k-t.z)<.8)r[i]=k}}
   q.p=r.map((v,i)=>this.ecke(q,i,v));this.rastern(q,n)})},
 
  // Abstand zum Umriss, innen positiv
@@ -497,7 +498,7 @@ const ZI={N:24,G:.1,B:400,l:[],tueren:[],
  // Freie Sicht: von einem Zimmer ins andere nur durch eine Tuer. null heisst: hier wurde nichts eingelesen
  sicht(x,z,p){const l=Math.hypot(x-p.x,z-p.z),n=Math.ceil(l/.12)||1;let r=-1,leer=0;for(let k=0;k<=n;k++){const X=p.x+(x-p.x)*k/n,Z=p.z+(z-p.z)*k/n,q=this.wo(X,Z);if(q<0){if(!this.anTuer(X,Z)&&(leer+=.12)>.4)return r<0?null:false;continue}leer=0;if(r>=0&&q!==r&&!this.anTuer(X,Z))return false;r=q}return r<0?null:true},
  // Platz in eine Richtung, bis es zu eng fuer einen Raptor wird
- weite(x,z,dx,dz,max){const a=this.wo(x,z);let l=this.luft(x,z);if(a<0)return Infinity;for(let r=.1;r<=max;r+=.1){const X=x+dx*r,Z=z+dz*r,d=this.luft(X,Z);if((this.wo(X,Z)!==a||(d<.45&&d<l-.15))&&!this.anTuer(X,Z))return r-.1;l=Math.max(l,d)}return Infinity},
+ weite(x,z,dx,dz,max){const a=this.wo(x,z);let l=this.luft(x,z);if(a<0)return Infinity;for(let r=.1;r<=max;r+=.1){const X=x+dx*r,Z=z+dz*r,d=this.luft(X,Z);if((this.wo(X,Z)!==a||(d<.45&&d<l))&&!this.anTuer(X,Z))return r-.1;l=d}return Infinity},
  // naechster Kruemel im selben Zimmer: von dort laeuft die Spur zum Versteck
  krume(x,z){const a=this.wo(x,z);let b=-1,bd=1e9;WEGE.k.forEach((k,i)=>{const d=Math.hypot(k.x-x,k.z-z);if(d<bd&&this.wo(k.x,k.z)===a&&this.sicht(x,z,k)){bd=d;b=i}});return b}};
 ZI.leer();
@@ -530,18 +531,17 @@ const TOUR={t:0,s:'',
  aus(){this.s='';LINIE.visible=false;for(const i of ['bEi','plan','bFertig','bWeiter','schritte','punkt'])zeig(i,false);$('hud').classList.remove('tour');if(EI.geist){SZ.remove(EI.geist);EI.geist=null}this.z=null},
  schritt(s,text){this.s=s;this.zeit=0;this.seit=performance.now();this.tipp=0;S.p=0;if(s==='waende'){ZI.neu(KAM.position);linie(ZI.l[ZI.l.length-1])}const n=ZI.l.length+(s==='boden'||s==='rein'?1:0),w=S.modus==='wohnung',k={boden:0,waende:1,wahl:2,tuer:2,rein:3}[s];
   $('sZi').textContent='Zimmer '+n;[...$('schritte').querySelectorAll('i')].forEach((e,i)=>{e.className=s==='rein'?'':i<k?'da':i===k?'jetzt':'';e.hidden=!w&&i===2});zeig('schritte',true);zeig('punkt',s==='waende');LINIE.visible=s==='waende';
-  zeig('bEi',s==='wahl');zeig('bFertig',s==='wahl'||s==='tuer'||s==='rein');$('bFertig').textContent=s==='rein'?'Zurück':'Fertig';$('bWeiter').textContent={waende:'Weiter',wahl:'Nächstes Zimmer',tuer:'Ich stehe in der Tür',rein:'Ich bin drin'}[s]||'';zeig('bWeiter',s==='wahl'||s==='tuer'||s==='rein');
+  zeig('bEi',s==='wahl');zeig('bFertig',s==='wahl'||s==='tuer'||s==='rein');$('bFertig').textContent=s==='rein'?'Zurück':'Fertig';$('bFertig').classList.toggle('los',s!=='rein'&&EI.l.length>4);$('bWeiter').textContent={waende:'Weiter',wahl:'Nächstes Zimmer',tuer:'Ich stehe in der Tür',rein:'Ich bin drin'}[s]||'';zeig('bWeiter',s==='wahl'||s==='tuer'||s==='rein');
   sag(this.text=text||{boden:'Zeig auf den Boden und beweg das Handy langsam.',waende:'Dreh dich langsam einmal im Kreis. Ziel mit dem Punkt dorthin, wo Wand und Boden sich treffen.',wahl:'Zimmer '+n+' ist fertig! Versteck hier ein Ei oder geh weiter.',tuer:'Geh zur nächsten Tür. Stell dich auf die Schwelle und tipp auf den Knopf.',rein:'Geh hinein, bis in die Mitte vom Zimmer. Dann tipp auf den Knopf.'}[s],99)},
  // Der Knopf bleibt an seinem Platz und heisst nach jedem Schritt anders. Ein doppelter Tipp darf den naechsten nicht mit ausloesen
  frueh(){return performance.now()-this.seit<700},
  weiter(){if(S.ph!=='tour')return;const p=KAM.position;
   if(this.s==='waende'){const q=ZI.l[ZI.l.length-1];this.raum=ZI.l.length-1;if(this.tuer){this.tuer.b=this.raum;this.tuer=null}ZI.schliessen(q);TON.fanfare(false);if(S.modus!=='wohnung'){this.aus();zeig('bRuf',true);return runde(0)}return this.schritt('wahl')}
   if(this.s==='wahl')return this.schritt('tuer');
-  if(this.s==='tuer'){TON.ei(p);const n=this.raum,t=ZI.tueren.find(t=>(t.a===n||t.b===n)&&Math.hypot(t.x-p.x,t.z-p.z)<.5); // zurueck durch eine bekannte Tuer
+  if(this.s==='tuer'){TON.ei(p);const n=this.raum,t=ZI.tueren.find(t=>t.a!==t.b&&(t.a===n||t.b===n)&&Math.hypot(t.x-p.x,t.z-p.z)<.5); // zurueck durch eine bekannte Tuer
    if(t){this.raum=t.a===n?t.b:t.a;return this.schritt('tuer','Dahinter kennt sich der Raptor schon aus. Geh weiter zur nächsten Tür.')}
    this.tuer={x:p.x,z:p.z,a:n,b:-1};return this.schritt('rein')}
   if(this.s==='rein'){const t=this.tuer;if(!t.ex&&!t.ez)return sag('Noch ein Stück weiter hinein.',99);TON.ei(p);ZI.tueren.push(t);ZI.bauen();const da=ZI.wo(p.x,p.z);
-   if(da===t.a){ZI.tueren.pop();ZI.bauen();this.tuer=null;return this.schritt('tuer','Du bist noch im selben Zimmer. Geh zur nächsten Tür und tipp dort auf den Knopf.')}
    if(da>=0){t.b=this.raum=da;this.tuer=null;ZI.bauen();return this.schritt('tuer','Hier kennt sich der Raptor schon aus. Geh weiter zur nächsten Tür.')}
    return this.schritt('boden')}},
  // Den Ort abgleichen darf ANKER nur in einem fertigen Zimmer. In einem neuen gibt es nichts zu vergleichen, und er verschob die Karte
@@ -549,7 +549,7 @@ const TOUR={t:0,s:'',
  // Zielpunkte sammeln, bis der Kreis zu ist
  waende(dt){const q=ZI.l[ZI.l.length-1],p=KAM.position;KAM.getWorldDirection(A);const r=A.y<-.1?p.y/-A.y*Math.hypot(A.x,A.z):99,w=Math.atan2(A.x,A.z);if(r>.4&&r<7)ZI.mess(q,p.x+Math.sin(w)*r,p.z+Math.cos(w)*r);
   const v=S.p;S.p=ZI.stand(q);linie(q);if(S.p>v){TON.stufe(S.p);this.steht=0}else this.steht=(this.steht||0)+dt;
-  this.hoch=r>=7?(this.hoch||0)+dt:0;if(this.hoch>1.2){this.hoch=-6;this.tipp=0;sag('Etwas tiefer: Ziel auf den Boden an der Wand.',5)}else if(S.p>.35&&!this.tipp){this.tipp=1;sag('Steht etwas davor? Dann ziel auf die Unterkante vom Möbel.',99)}
+  this.hoch=r>=7?(this.hoch||0)+dt:0;if(this.hoch>1.2){this.hoch=-6;sag('Etwas tiefer: Ziel auf den Boden an der Wand.',5)}else if(S.p>.35&&!this.tipp){this.tipp=1;sag('Steht etwas davor? Dann ziel auf die Unterkante vom Möbel.',99)}
   if(S.p===1)return this.weiter(); // auch die letzte Luecke zaehlt: Es kann das lange Ende vom Flur sein
   if(S.p>=.5||this.zeit>15)zeig('bWeiter',true);
   // Pfeil zur naechsten Luecke, wenn es nicht weitergeht
