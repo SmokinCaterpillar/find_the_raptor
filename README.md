@@ -56,10 +56,17 @@ test on a phone with the hosted version.
 
 GitHub Pages serves the `main` branch. A push to `main` is live after about a minute.
 
+## License
+
+[MIT](LICENSE). It covers the game code, the raptor model and its textures. The model and the
+textures were made with Claude. The software below keeps its own licenses.
+
 ## Third-party software
 
 - [three.js](https://threejs.org) r160, MIT License, © 2010-2023 Three.js Authors. Embedded in
-  `index.html`.
+  `index.html`. [License text](https://github.com/mrdoob/three.js/blob/r160/LICENSE).
+- [Hash without Sine](https://www.shadertoy.com/view/4djSRW), MIT License, © 2014 David Hoskins.
+  One line in the fur shader in `index.html`.
 - [8th Wall engine](https://github.com/8thwall/engine), © 2026 Niantic Spatial, Inc. Loaded from
   jsDelivr, not part of this repository. It is licensed under the
   [XR Engine License Agreement](https://github.com/8thwall/engine/blob/main/LICENSE), which also
