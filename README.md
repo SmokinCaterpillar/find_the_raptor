@@ -12,12 +12,22 @@ them. The game itself is in German.
 
 | Button | What it does | Needs |
 | --- | --- | --- |
-| Ganze Wohnung | Walk through your home once and lay eggs. The raptors then hide along the path you walked. | Phone with camera and room tracking |
-| Nur ein Zimmer | The raptors hide around you in one room. | Phone with camera |
+| Ganze Wohnung | The game guides you through your home room by room. The raptors then hide in all rooms. | Phone with camera and room tracking |
+| Nur ein Zimmer | Scan one room. The raptors hide around you. | Phone with camera |
 | Ohne Kamera spielen | Play in a 3D kids' room. | Any browser with WebGL |
 
 Open the link in Safari or Chrome and allow the camera and motion sensors. Browsers inside other
 apps often block the camera.
+
+### Scanning a room
+
+1. Point the phone at the floor.
+2. Turn around once and aim the dot at the edge where wall and floor meet. The game cannot see
+   plain white walls, so it takes the outline of the room from where you aim.
+3. Stand in the door and tap **Ich stehe in der Tür**, walk in and tap **Ich bin drin**.
+   Tapped too early? **Zurück** takes it back.
+
+You can lay eggs yourself in every finished room. The game hides the rest.
 
 To catch a raptor, keep it inside the circle until the ring is full. **Rufen** calls it: it answers
 from where it hides.
