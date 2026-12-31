@@ -1,0 +1,11 @@
+# IDE
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Local secrets and Claude Code settings
+.env
+.env.*
+.claude/settings.local.json

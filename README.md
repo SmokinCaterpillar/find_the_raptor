@@ -1,0 +1,58 @@
+# Wo steckt der Raptor?
+
+An augmented reality hide-and-seek game for kids, played in the phone browser. Five baby
+velociraptors have escaped. Follow their footprints across your own floor, find them and catch
+them. The game itself is in German.
+
+**Play: https://smokincaterpillar.github.io/find_the_raptor/**
+
+<img src="docs/title.jpg" alt="Title screen with a fluffy baby raptor" width="300">
+
+## Game modes
+
+| Button | What it does | Needs |
+| --- | --- | --- |
+| Ganze Wohnung | Walk through your home once and lay eggs. The raptors then hide along the path you walked. | Phone with camera and room tracking |
+| Nur ein Zimmer | The raptors hide around you in one room. | Phone with camera |
+| Ohne Kamera spielen | Play in a 3D kids' room. | Any browser with WebGL |
+
+Open the link in Safari or Chrome and allow the camera and motion sensors. Browsers inside other
+apps often block the camera.
+
+To catch a raptor, keep it inside the circle until the ring is full. **Rufen** calls it: it answers
+from where it hides.
+
+Without a camera, drag to look around and hold **Laufen** to walk. On a keyboard, use the arrow
+keys or `W`, `A`, `D`, and the space bar to call.
+
+## Privacy
+
+The game has no backend and no analytics of its own. The camera image and the catch photos are
+processed on the phone, and the game does not upload them.
+
+The page loads two things from other servers, which see the visitor's IP address: the font from
+Google Fonts and, on phones, the 8th Wall engine from jsDelivr.
+
+## Development
+
+Everything is in `index.html`: code, 3D model, textures and three.js. There is no build step.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Then open http://localhost:8000. Browsers allow the camera only on `https://` or `localhost`, so
+test on a phone with the hosted version.
+
+GitHub Pages serves the `main` branch. A push to `main` is live after about a minute.
+
+## Third-party software
+
+- [three.js](https://threejs.org) r160, MIT License, © 2010-2023 Three.js Authors. Embedded in
+  `index.html`.
+- [8th Wall engine](https://github.com/8thwall/engine), © 2026 Niantic Spatial, Inc. Loaded from
+  jsDelivr, not part of this repository. It is licensed under the
+  [XR Engine License Agreement](https://github.com/8thwall/engine/blob/main/LICENSE), which also
+  contains the disclaimer of warranties.
+- [Grandstander](https://fonts.google.com/specimen/Grandstander), SIL Open Font License. Loaded
+  from Google Fonts.
