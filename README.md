@@ -56,6 +56,11 @@ test on a phone with the hosted version.
 
 GitHub Pages serves the `main` branch. A push to `main` is live after about a minute.
 
+## License
+
+[MIT](LICENSE). It covers the game code, the raptor model and its textures. The model and the
+textures were made with Claude. The software below keeps its own licenses.
+
 ## Third-party software
 
 - [three.js](https://threejs.org) r160, MIT License, © 2010-2023 Three.js Authors. Embedded in
