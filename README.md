@@ -25,6 +25,7 @@ apps often block the camera.
 2. Turn around once and aim the dot at the edge where wall and floor meet. The game cannot see
    plain white walls, so it takes the outline of the room from where you aim.
 3. Stand in the door and tap **Ich stehe in der Tür**, walk in and tap **Ich bin drin**.
+   Tapped too early? **Zurück** takes it back.
 
 You can lay eggs yourself in every finished room. The game hides the rest.
 

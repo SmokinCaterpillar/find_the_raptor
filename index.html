@@ -60,7 +60,7 @@ h1,h2,p{margin:0}svg{display:block;fill:currentColor}[hidden]{display:none!impor
 #plan{left:12px;bottom:46px;width:min(122px,31vw);height:min(122px,31vw);border-radius:18px;background:rgba(43,26,16,.62)}
 #bWeiter{color:var(--erde);left:50%;bottom:184px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px)}#bWeiter:active{transform:translate(-50%,4px)}
 #schritte{left:50%;top:72px;transform:translateX(-50%);display:flex;gap:5px;align-items:center;font:700 15px/1 var(--sf);white-space:nowrap}#schritte>*{padding:9px 12px 6px;border-radius:16px;background:rgba(43,26,16,.62);font-style:normal}#schritte .da{color:#b9e3a0}#schritte .jetzt{background:var(--gelb);color:var(--erde)}
-#hud.tour #sag{top:116px}#punkt{left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--gelb);border:3px solid var(--erde)}
+#hud.tour #sag{top:116px}@media(max-height:480px){#schritte{top:64px}#schritte>*{padding:7px 12px 5px}#hud.tour #sag{top:95px;font-size:17px;padding:8px 16px 6px}#bWeiter,#bWeiter:active{left:auto;right:14px;bottom:103px;transform:none}#bWeiter{min-height:52px;font-size:20px;padding:10px 20px 7px}}#punkt{left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--gelb);border:3px solid var(--erde)}
 #blitz{inset:0;background:#fff;opacity:0}#blitz.an{animation:bl .55s}@keyframes bl{0%{opacity:1}100%{opacity:0}}
 </style>
 <div id="hud" hidden>
@@ -466,22 +466,25 @@ const WEGE={k:[],akt:-1,letzt:null,d:null,vor:null,
 // auch bei weissen Waenden. Auf Bildpunkte allein ist kein Verlass: An einer glatten Wand findet die Raumerkennung keine.
 const ZI={N:24,G:.1,B:400,l:[],tueren:[],
  leer(){this.l=[];this.tueren=[];this.raum=new Int8Array(this.B*this.B).fill(-1);this.rand=new Float32Array(this.B*this.B)},
- neu(p){this.l.push({x:p.x,z:p.z,r:new Float32Array(this.N),n:new Uint16Array(this.N),p:null})},
- // Ein Zielpunkt am Boden. Wer noch einmal hinzielt, korrigiert den alten Wert
- mess(q,x,z){const i=(Math.round(Math.atan2(x-q.x,z-q.z)/TAU*this.N)+this.N)%this.N,d=Math.hypot(x-q.x,z-q.z);q.r[i]=q.n[i]++?q.r[i]+(d-q.r[i])*.2:d},
+ neu(p){this.l.push({x:p.x,z:p.z,r:new Float32Array(this.N),n:new Uint16Array(this.N),s:Array.from({length:this.N},()=>[]),p:null})},
+ // Ein Zielpunkt am Boden. Wer noch einmal hinzielt, korrigiert den alten Wert. Neben einer offenen Tuer trifft man mal die Wand,
+ // mal das Zimmer dahinter: Ein Mittelwert waere keins von beiden, darum gilt ein naher Wert
+ mess(q,x,z){const i=(Math.round(Math.atan2(x-q.x,z-q.z)/TAU*this.N)+this.N)%this.N,d=Math.hypot(x-q.x,z-q.z);const l=q.s[i];q.n[i]++;l.push(d);if(l.length>30)l.shift();q.r[i]=[...l].sort((a,b)=>a-b)[l.length*.3|0]},
  stand(q){return q.n.filter(n=>n>3).length/this.N},
- ecke(q,i){const w=i/this.N*TAU;return [q.x+Math.sin(w)*q.r[i],q.z+Math.cos(w)*q.r[i]]},
+ ecke(q,i,r=q.r[i]){const w=i/this.N*TAU;return [q.x+Math.sin(w)*r,q.z+Math.cos(w)*r]},
  // Hat die Raumerkennung auf dem Weg zum Umriss etwas gesehen? Schmaler als KARTE.wand, sonst stoert im Flur die Seitenwand
  stoss(q,dx,dz,max){for(let r=.4;r<max;r+=.1){let s=0;for(const v of [-.07,.07])s+=KARTE.h.get(KARTE.k(q.x+dx*(r+v),q.z+dz*(r+v)))||0;if(s>=6)return r+.1}return max},
  // Luecken bekommen den kleineren Nachbarwert
  schliessen(q){const N=this.N,da=[...q.n].map(n=>n>2),r=[...q.r];for(let i=0;i<N;i++){if(!da[i]){let m=1.2;const a=[1,-1].map(s=>{for(let k=1;k<N;k++){const j=(i+s*k+N*2)%N;if(da[j])return r[j]}}).filter(Boolean);if(a.length)m=Math.min(...a,2);q.r[i]=m}const w=i/N*TAU;q.r[i]=Math.max(.4,this.stoss(q,Math.sin(w),Math.cos(w),q.r[i]))}
   if(S.modus!=='wohnung')this.luecken(q);q.p=[];this.bauen()},
- // Nur ein Zimmer: Hier wird keine Tuer angesagt. Was durch eine tuerbreite Oeffnung hinausragt, wird abgeschnitten
- luecken(q){const N=this.N;for(let n=1;n<6;n++)for(let i=0;i<N;i++){const a=this.ecke(q,i),j=(i+n+1)%N,b=this.ecke(q,j),m=Math.max(q.r[i],q.r[j])*1.2+.2,ex=b[0]-a[0],ez=b[1]-a[1];if(Math.hypot(ex,ez)>1.5)continue;let raus=true;for(let k=1;k<=n;k++)raus=raus&&q.r[(i+k)%N]>m;if(!raus)continue;
+ // Nur ein Zimmer: Hier wird keine Tuer angesagt. Was durch eine tuerbreite Oeffnung hinausragt, wird abgeschnitten.
+ // Neben einer Tuer geht die Wand weiter. In einem schmalen Flur fehlt das, darum bleibt er ganz
+ luecken(q){const N=this.N,e=i=>this.ecke(q,(i+N)%N);for(let n=1;n<6;n++)for(let i=0;i<N;i++){const j=(i+n+1)%N,a=e(i),b=e(j),m=Math.max(q.r[i],q.r[j]),ex=b[0]-a[0],ez=b[1]-a[1],l=Math.hypot(ex,ez);if(l>1+m*.4)continue;
+   const wand=(p,o)=>{const x=o[0]-p[0],z=o[1]-p[1];return Math.abs(x*ex+z*ez)>.85*l*Math.hypot(x,z)};if(!wand(e(i-1),a)&&!wand(b,e(j+1)))continue;let raus=true;for(let k=1;k<=n;k++)raus=raus&&q.r[(i+k)%N]>m*1.2+.2;if(!raus)continue;
    for(let k=1;k<=n;k++){const w=(i+k)%N/N*TAU,dx=Math.sin(w),dz=Math.cos(w);q.r[(i+k)%N]=Math.max(.4,((a[0]-q.x)*ez-(a[1]-q.z)*ex)/(dx*ez-dz*ex))}}},
  // Durch offene Tueren zielt man ins naechste Zimmer. Darum endet jeder Umriss an den Tueren, durch die man gegangen ist
- bauen(){this.raum.fill(-1);this.rand.fill(0);this.l.forEach((q,n)=>{if(!q.p)return;for(const t of this.tueren)if(t.a===n||t.b===n){const v=(t.x-q.x)*t.ex+(t.z-q.z)*t.ez;for(let i=0;i<this.N;i++){const w=i/this.N*TAU,c=Math.sin(w)*t.ex+Math.cos(w)*t.ez,k=v/c;if(k>.2&&k<q.r[i]&&Math.hypot(q.x+Math.sin(w)*k-t.x,q.z+Math.cos(w)*k-t.z)<.8)q.r[i]=k}}
-  q.p=[...q.r].map((_,i)=>this.ecke(q,i));this.rastern(q,n)})},
+ bauen(){this.raum.fill(-1);this.rand.fill(0);this.l.forEach((q,n)=>{if(!q.p)return;const r=[...q.r];for(const t of this.tueren)if(t.a===n||t.b===n){const v=(t.x-q.x)*t.ex+(t.z-q.z)*t.ez;for(let i=0;i<this.N;i++){const w=i/this.N*TAU,c=Math.sin(w)*t.ex+Math.cos(w)*t.ez,k=v/c;if(k>.2&&k<r[i]&&Math.hypot(q.x+Math.sin(w)*k-t.x,q.z+Math.cos(w)*k-t.z)<.8)r[i]=k}}
+  q.p=r.map((v,i)=>this.ecke(q,i,v));this.rastern(q,n)})},
 
  // Abstand zum Umriss, innen positiv
  abstand(q,x,z){let d=1e9,drin=false;for(let i=0,j=this.N-1;i<this.N;j=i++){const a=q.p[i],b=q.p[j],ex=b[0]-a[0],ez=b[1]-a[1];if((a[1]>z)!==(b[1]>z)&&x<ex*(z-a[1])/ez+a[0])drin=!drin;const t=klemm(((x-a[0])*ex+(z-a[1])*ez)/(ex*ex+ez*ez||1),0,1);d=Math.min(d,Math.hypot(x-a[0]-ex*t,z-a[1]-ez*t))}return drin?d:-d},
@@ -492,9 +495,9 @@ const ZI={N:24,G:.1,B:400,l:[],tueren:[],
  luft(x,z){const i=this.i(x,z);return i<0||this.raum[i]<0?-1:this.rand[i]},
  anTuer(x,z,r=.45){return this.tueren.some(t=>Math.hypot(t.x-x,t.z-z)<r)},
  // Freie Sicht: von einem Zimmer ins andere nur durch eine Tuer. null heisst: hier wurde nichts eingelesen
- sicht(x,z,p){const l=Math.hypot(x-p.x,z-p.z),n=Math.ceil(l/.12)||1;let r=-1,leer=0;for(let k=0;k<=n;k++){const X=p.x+(x-p.x)*k/n,Z=p.z+(z-p.z)*k/n,q=this.wo(X,Z);if(q<0){if(!this.anTuer(X,Z)&&(leer+=.12)>.4)return r<0&&k===n?null:false;continue}leer=0;if(r>=0&&q!==r&&!this.anTuer(X,Z))return false;r=q}return r<0?null:true},
+ sicht(x,z,p){const l=Math.hypot(x-p.x,z-p.z),n=Math.ceil(l/.12)||1;let r=-1,leer=0;for(let k=0;k<=n;k++){const X=p.x+(x-p.x)*k/n,Z=p.z+(z-p.z)*k/n,q=this.wo(X,Z);if(q<0){if(!this.anTuer(X,Z)&&(leer+=.12)>.4)return r<0?null:false;continue}leer=0;if(r>=0&&q!==r&&!this.anTuer(X,Z))return false;r=q}return r<0?null:true},
  // Platz in eine Richtung, bis es zu eng fuer einen Raptor wird
- weite(x,z,dx,dz,max){const a=this.wo(x,z);let l=this.luft(x,z);if(a<0)return Infinity;for(let r=.1;r<=max;r+=.1){const X=x+dx*r,Z=z+dz*r,d=this.luft(X,Z);if((this.wo(X,Z)!==a||(d<.45&&d<l))&&!this.anTuer(X,Z))return r-.1;l=d}return Infinity},
+ weite(x,z,dx,dz,max){const a=this.wo(x,z);let l=this.luft(x,z);if(a<0)return Infinity;for(let r=.1;r<=max;r+=.1){const X=x+dx*r,Z=z+dz*r,d=this.luft(X,Z);if((this.wo(X,Z)!==a||(d<.45&&d<l-.15))&&!this.anTuer(X,Z))return r-.1;l=Math.max(l,d)}return Infinity},
  // naechster Kruemel im selben Zimmer: von dort laeuft die Spur zum Versteck
  krume(x,z){const a=this.wo(x,z);let b=-1,bd=1e9;WEGE.k.forEach((k,i)=>{const d=Math.hypot(k.x-x,k.z-z);if(d<bd&&this.wo(k.x,k.z)===a&&this.sicht(x,z,k)){bd=d;b=i}});return b}};
 ZI.leer();
@@ -522,13 +525,15 @@ const EI={l:[],mat:[],geo:null,schale:null,
 // Gefuehrt, Zimmer fuer Zimmer: Boden, Waende, Tuer. Danach sagt man selbst, dass man im naechsten Zimmer steht.
 // 'waende' einlesen, 'wahl' Ei legen oder weiter, 'tuer' zur Schwelle gehen, 'rein' ins naechste Zimmer, 'boden' dort Boden zeigen
 const TOUR={t:0,s:'',
- start(){const w=S.modus==='wohnung';WEGE.leer();ZI.leer();EI.weg();this.tuer=null;this.raum=0;this.z=null;if(w){ANKER.leer();BLICK.gl=null;ANKER.an=true;KARTE.leer();EI.bau();this.zahl()}
+ start(){const w=S.modus==='wohnung';WEGE.leer();ZI.leer();EI.weg();this.tuer=null;this.raum=0;this.z=null;if(w){ANKER.leer();BLICK.gl=null;ANKER.an=true;BLICK.tick(0);KARTE.leer();EI.bau();this.zahl()}
   S.ph='tour';if(S.r)S.r.g.visible=false;SPUR.leer();zeig('bRuf',false);zeig('plan',w);$('hud').classList.add('tour');this.schritt('waende')},
  aus(){this.s='';LINIE.visible=false;for(const i of ['bEi','plan','bFertig','bWeiter','schritte','punkt'])zeig(i,false);$('hud').classList.remove('tour');if(EI.geist){SZ.remove(EI.geist);EI.geist=null}this.z=null},
- schritt(s,text){this.s=s;this.zeit=0;this.tipp=0;S.p=0;if(s==='waende')ZI.neu(KAM.position);const n=ZI.l.length+(s==='boden'||s==='rein'?1:0),w=S.modus==='wohnung',k={boden:0,waende:1,wahl:2,tuer:2,rein:3}[s];
+ schritt(s,text){this.s=s;this.zeit=0;this.seit=performance.now();this.tipp=0;S.p=0;if(s==='waende'){ZI.neu(KAM.position);linie(ZI.l[ZI.l.length-1])}const n=ZI.l.length+(s==='boden'||s==='rein'?1:0),w=S.modus==='wohnung',k={boden:0,waende:1,wahl:2,tuer:2,rein:3}[s];
   $('sZi').textContent='Zimmer '+n;[...$('schritte').querySelectorAll('i')].forEach((e,i)=>{e.className=s==='rein'?'':i<k?'da':i===k?'jetzt':'';e.hidden=!w&&i===2});zeig('schritte',true);zeig('punkt',s==='waende');LINIE.visible=s==='waende';
-  zeig('bEi',s==='wahl');zeig('bFertig',s==='wahl'||s==='tuer');$('bWeiter').textContent={waende:'Weiter',wahl:'Nächstes Zimmer',tuer:'Ich stehe in der Tür',rein:'Ich bin drin'}[s]||'';zeig('bWeiter',s==='wahl'||s==='tuer'||s==='rein');
-  sag(text||{boden:'Zeig auf den Boden und beweg das Handy langsam.',waende:'Dreh dich langsam einmal im Kreis. Ziel mit dem Punkt dorthin, wo Wand und Boden sich treffen.',wahl:'Zimmer '+n+' ist fertig! Versteck hier ein Ei oder geh weiter.',tuer:'Geh zur nächsten Tür. Stell dich auf die Schwelle und tipp auf den Knopf.',rein:'Geh hinein, bis in die Mitte vom Zimmer. Dann tipp auf den Knopf.'}[s],99)},
+  zeig('bEi',s==='wahl');zeig('bFertig',s==='wahl'||s==='tuer'||s==='rein');$('bFertig').textContent=s==='rein'?'Zurück':'Fertig';$('bWeiter').textContent={waende:'Weiter',wahl:'Nächstes Zimmer',tuer:'Ich stehe in der Tür',rein:'Ich bin drin'}[s]||'';zeig('bWeiter',s==='wahl'||s==='tuer'||s==='rein');
+  sag(this.text=text||{boden:'Zeig auf den Boden und beweg das Handy langsam.',waende:'Dreh dich langsam einmal im Kreis. Ziel mit dem Punkt dorthin, wo Wand und Boden sich treffen.',wahl:'Zimmer '+n+' ist fertig! Versteck hier ein Ei oder geh weiter.',tuer:'Geh zur nächsten Tür. Stell dich auf die Schwelle und tipp auf den Knopf.',rein:'Geh hinein, bis in die Mitte vom Zimmer. Dann tipp auf den Knopf.'}[s],99)},
+ // Der Knopf bleibt an seinem Platz und heisst nach jedem Schritt anders. Ein doppelter Tipp darf den naechsten nicht mit ausloesen
+ frueh(){return performance.now()-this.seit<700},
  weiter(){if(S.ph!=='tour')return;const p=KAM.position;
   if(this.s==='waende'){const q=ZI.l[ZI.l.length-1];this.raum=ZI.l.length-1;if(this.tuer){this.tuer.b=this.raum;this.tuer=null}ZI.schliessen(q);TON.fanfare(false);if(S.modus!=='wohnung'){this.aus();zeig('bRuf',true);return runde(0)}return this.schritt('wahl')}
   if(this.s==='wahl')return this.schritt('tuer');
@@ -536,14 +541,15 @@ const TOUR={t:0,s:'',
    if(t){this.raum=t.a===n?t.b:t.a;return this.schritt('tuer','Dahinter kennt sich der Raptor schon aus. Geh weiter zur nächsten Tür.')}
    this.tuer={x:p.x,z:p.z,a:n,b:-1};return this.schritt('rein')}
   if(this.s==='rein'){const t=this.tuer;if(!t.ex&&!t.ez)return sag('Noch ein Stück weiter hinein.',99);TON.ei(p);ZI.tueren.push(t);ZI.bauen();const da=ZI.wo(p.x,p.z);
+   if(da===t.a){ZI.tueren.pop();ZI.bauen();this.tuer=null;return this.schritt('tuer','Du bist noch im selben Zimmer. Geh zur nächsten Tür und tipp dort auf den Knopf.')}
    if(da>=0){t.b=this.raum=da;this.tuer=null;ZI.bauen();return this.schritt('tuer','Hier kennt sich der Raptor schon aus. Geh weiter zur nächsten Tür.')}
    return this.schritt('boden')}},
  // Den Ort abgleichen darf ANKER nur in einem fertigen Zimmer. In einem neuen gibt es nichts zu vergleichen, und er verschob die Karte
  kennt(p){return this.s!=='waende'&&this.s!=='boden'&&this.s!=='rein'&&ZI.wo(p.x,p.z)>=0},
  // Zielpunkte sammeln, bis der Kreis zu ist
  waende(dt){const q=ZI.l[ZI.l.length-1],p=KAM.position;KAM.getWorldDirection(A);const r=A.y<-.1?p.y/-A.y*Math.hypot(A.x,A.z):99,w=Math.atan2(A.x,A.z);if(r>.4&&r<7)ZI.mess(q,p.x+Math.sin(w)*r,p.z+Math.cos(w)*r);
-  const v=S.p;S.p=ZI.stand(q);if(S.p>v){linie(q);TON.stufe(S.p);this.steht=0}else this.steht=(this.steht||0)+dt;
-  this.hoch=r>=7?(this.hoch||0)+dt:0;if(this.hoch>1.2){this.hoch=-6;this.tipp=0;sag('Etwas tiefer: Ziel auf den Boden an der Wand.',99)}else if(S.p>.35&&!this.tipp){this.tipp=1;sag('Steht etwas davor? Dann ziel auf die Unterkante vom Möbel.',99)}
+  const v=S.p;S.p=ZI.stand(q);linie(q);if(S.p>v){TON.stufe(S.p);this.steht=0}else this.steht=(this.steht||0)+dt;
+  this.hoch=r>=7?(this.hoch||0)+dt:0;if(this.hoch>1.2){this.hoch=-6;this.tipp=0;sag('Etwas tiefer: Ziel auf den Boden an der Wand.',5)}else if(S.p>.35&&!this.tipp){this.tipp=1;sag('Steht etwas davor? Dann ziel auf die Unterkante vom Möbel.',99)}
   if(S.p===1)return this.weiter(); // auch die letzte Luecke zaehlt: Es kann das lange Ende vom Flur sein
   if(S.p>=.5||this.zeit>15)zeig('bWeiter',true);
   // Pfeil zur naechsten Luecke, wenn es nicht weitergeht
@@ -551,11 +557,13 @@ const TOUR={t:0,s:'',
   this.pfeil=d;if(d)$('pfeil').style.transform=`translate(${innerWidth/2+d*(innerWidth/2-52)}px,${innerHeight/2}px) rotate(${d<0?Math.PI:0}rad)`},
  zahl(){const n=EI.l.length;$('nest').innerHTML=KINDER.map((k,i)=>`<i class="ei ${i<n?'da':i===n?'jetzt':''}" style="--f:${k.feder}"><svg viewBox="0 0 48 60"><use href="#ei"/></svg></i>`).join('')+(n>5?`<b>+${n-5}</b>`:'');$('nest').setAttribute('aria-label',n+' Eier gelegt')},
  ziel(){ // Punkt auf dem Boden, auf den das Handy zeigt, hoechstens 1,5 m weg und vor jeder Wand
-  const m=mitte(),w=vorne();KAM.getWorldDirection(A);let r=A.y<-.05?KAM.position.y/-A.y*Math.hypot(A.x,A.z):9;r=klemm(Math.min(r,grenze(m,w)),.45,1.5);while(r>.1&&ZI.luft(m.x+Math.sin(w)*r,m.z+Math.cos(w)*r)<.5)r-=.1;return new V3(m.x+Math.sin(w)*r,0,m.z+Math.cos(w)*r)},
+  const m=mitte(),w=vorne();KAM.getWorldDirection(A);let r=A.y<-.05?KAM.position.y/-A.y*Math.hypot(A.x,A.z):9;r=klemm(Math.min(r,grenze(m,w)),.45,1.5);let bl=-9;for(let q=r;q>.4;q-=.1){const l=Math.min(.5,ZI.luft(m.x+Math.sin(w)*q,m.z+Math.cos(w)*q));if(l>bl+.01){bl=l;r=q}}return new V3(m.x+Math.sin(w)*r,0,m.z+Math.cos(w)*r)},
  legen(){if(S.ph!=='tour'||this.s!=='wahl'||WEGE.akt<0)return;const z=this.z||this.ziel();if(EI.l.length>=8)return sag('Das sind genug Eier. Tipp auf Fertig!',4);if(EI.l.some(e=>Math.hypot(e.x-z.x,e.z-z.z)<1))return sag('Hier liegt schon ein Ei. Geh ein Stück weiter.',99);if(ZI.luft(z.x,z.z)<.4)return sag('Hier ist es zu eng. Geh weg von der Wand.',99);
   const e={x:z.x,z:z.z,h:WEGE.akt,n:0,g:EI.neu(EI.l.length,z.x,z.z)};e.t=S.t;EI.l.push(e);TON.ei(z);try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}this.zahl();const n=EI.l.length;$('bFertig').classList.toggle('los',n>=5);
   sag(n<5?(n===1?'Ein Ei liegt!':n+' Eier liegen!')+' Den Rest versteckt das Spiel.':'Alle Raptoren haben ein Ei. Tipp auf Fertig!',99)},
- tick(dt){this.zeit+=dt;this.pfeil=0;if(this.s==='boden'){KAM.getWorldDirection(A);if(A.y<-.4)S.p=Math.min(1,S.p+dt/1.6);if(S.p>=1||this.zeit>8)this.schritt('waende')}else if(this.s==='waende')this.waende(dt);else if(this.s==='rein'){const t=this.tuer,x=KAM.position.x-t.x,z=KAM.position.z-t.z,l=Math.hypot(x,z);if(!t.ex&&!t.ez&&l>.6){t.ex=x/l;t.ez=z/l}}
+ tick(dt){this.zeit+=dt;this.pfeil=0;if(sagT<=0)sag(this.text,99);
+  if(this.s==='wahl'||this.s==='tuer'){const p=KAM.position;if(ZI.luft(p.x,p.z)>.3)this.raum=ZI.wo(p.x,p.z)}
+  if(this.s==='boden'){KAM.getWorldDirection(A);if(A.y<-.4)S.p=Math.min(1,S.p+dt/1.6);if(S.p>=1||this.zeit>8)this.schritt('waende')}else if(this.s==='waende')this.waende(dt);else if(this.s==='rein'){const t=this.tuer,x=KAM.position.x-t.x,z=KAM.position.z-t.z,l=Math.hypot(x,z);if(!t.ex&&!t.ez&&l>.6){t.ex=x/l;t.ez=z/l}}
   if(S.ph==='tour'&&this.s==='wahl')this.ei(dt);else{if(EI.geist)EI.geist.visible=false;SCHATTEN.visible=false}
   for(const e of EI.l){const a=S.t-e.t;e.g.scale.setScalar(a<.45?1+.35*Math.sin(a/.45*Math.PI):1);e.g.visible=WEGE.sicht(e.h,e.x,e.z,KAM.position)}
   if(S.ph==='tour'&&S.modus==='wohnung'&&(this.t-=dt)<0){this.t=.25;WEGE.messen(KAM.position);this.karte()}},
@@ -572,7 +580,8 @@ const TOUR={t:0,s:'',
  // Fehlende Eier verstecken: auf die Zimmer verteilt, mit Platz fuer Schnauze und Schwanz, nicht in Moebeln und nicht in der Tuer
  zufall(){while(EI.l.length<5){let b=null,bw=-1e9;for(let v=0;v<240;v++){const i=Math.random()*ZI.l.length|0,q=ZI.l[i];if(!q.p)continue;const w=Math.random()*TAU,R=Math.sqrt(Math.random())*Math.max(...q.r),x=q.x+Math.sin(w)*R,z=q.z+Math.cos(w)*R,l=ZI.luft(x,z);if(ZI.wo(x,z)!==i||l<.25)continue;
    let wert=Math.random()*1.5+Math.min(l,.6)*14-(KARTE.voll(x,z)?6:0)-(ZI.anTuer(x,z,.9)?3:0);for(const e of EI.l)wert-=(ZI.wo(e.x,e.z)===i?2:0)+(Math.hypot(e.x-x,e.z-z)<1.1?8:0);if(wert<=bw)continue;const h=ZI.krume(x,z);if(h>=0){bw=wert;b={x,z,h}}}
-  if(!b)break;EI.l.push({...b,n:0,t:0,auto:true,g:EI.neu(EI.l.length,b.x,b.z)})}},
+  if(!b){if(EI.l.length)break;const h=WEGE.ich(KAM.position);b={x:WEGE.k[h].x,z:WEGE.k[h].z,h}} // Zimmer ausserhalb vom Raster: ohne Ei gaebe es kein Spiel
+  EI.l.push({...b,n:0,t:0,auto:true,g:EI.neu(EI.l.length,b.x,b.z)})}},
  fertig(){const hand=EI.l.length;this.zufall();$('eText').textContent=hand?'Gib das Handy jetzt der Sucherin. Nicht verraten, wo die Eier liegen!':'Niemand weiß, wo sie liegen. Jetzt dürfen alle suchen!';S.ph='bereit';sag('');EI.zeig(false);this.aus();zeig('hud',false);$('eZahl').textContent=EI.l.length;for(const i of ['kFang','kGross'])zeig(i,false);zeig('kEier',true);zeig('karte',true)},
  suchen(neu){if(neu&&EI.l.some(e=>e.auto)){EI.l=EI.l.filter(e=>!e.auto||(SZ.remove(e.g),false));this.zufall();EI.zeig(false)}for(const i of ['karte','kEier','kGross'])zeig(i,false);zeig('hud',true);zeig('bRuf',true);EI.l.forEach(e=>e.n=0);S.fotos=[];S.eiZuletzt=null;runde(0)}};
 
@@ -660,6 +669,8 @@ const mitte=()=>S.kamera?B2.set(KAM.position.x,0,KAM.position.z).clone():new V3(
 function bogen(m,w0,seite,winkel,r0,r1,vor,G,start){const p=[];if(r0>0&&vor)for(const [e,q] of [[r0+.62,-.10],[r0+.30,-.05]]){const w=w0+seite*q,l=G?Math.min(e,G(w)+(e-r0)*.3):e;p.push(new V3(m.x+Math.sin(w)*l,0,m.z+Math.cos(w)*l))}for(let i=0;i<=9;i++){const t=i/9,w=w0+seite*winkel*t;let r=misch(r0,r1,t)+Math.sin(t*9+w0)*.10*Math.min(1,t*4);if(G&&!(start&&!i))r=Math.min(r,G(w));p.push(new V3(m.x+Math.sin(w)*r,0,m.z+Math.cos(w)*r))}const k=new THREE.CatmullRomCurve3(p);k.L=k.getLength();return k}
 const RADIUS=()=>S.kamera?[1.2,1.35]:[1.15,1.5];
 const NAH=1.1; // so nah kommt ein Raptor heran, wenn man ihn ruft oder nicht zu ihm kann
+// Steht etwas zwischen ihm und der Spielerin? Durch eine angesagte Tuer ist der Blick frei, auch wenn grenze() dort endet
+const verstellt=(m,weit)=>{const p=mitte(),x=m.x-p.x,z=m.z-p.z,frei=ZI.sicht(m.x,m.z,p);if(frei&&ZI.wo(m.x,m.z)!==ZI.wo(p.x,p.z))return false;return weit>(frei?KARTE.wand(p.x,p.z,x/weit,z/weit,2.4)-.32:grenze(p,Math.atan2(x,z)))+.2};
 const grenze=(m,w,max=2.4)=>S.kamera?Math.min(KARTE.wand(m.x,m.z,Math.sin(w),Math.cos(w),max)-.32,ZI.weite(m.x,m.z,Math.sin(w),Math.cos(w),max)):Infinity;
 function plan(m,w0,seite,winkel,r0,r1,vor,start){if(!S.kamera)return bogen(m,w0,seite,winkel,r0,r1,vor);
  const N=48,g=[];for(let i=0;i<N;i++)g.push(grenze(m,i/N*TAU));const G=w=>{const i=Math.round(((w%TAU)+TAU)%TAU/TAU*N);return Math.max(.6,Math.min(g[i%N],g[(i+1)%N],g[(i+N-1)%N]))};
@@ -692,7 +703,7 @@ function karte(){S.ph='karte';sag('');const k=S.k,l=S.i===KINDER.length-1;$('kBi
 function album(){$('album').replaceChildren(...S.fotos.map((f,i)=>{const d=document.createElement('div');d.className='foto';const b=new Image();b.src=f;b.alt='Foto von '+KINDER[i].name;const n=document.createElement('b');n.textContent=KINDER[i].name;d.append(b,n);return d}));zeig('kFang',false);zeig('kGross',true);zeig('bNeuEi',S.modus==='wohnung');$('bNochmal').textContent=S.modus==='wohnung'?'Noch einmal suchen':'Noch einmal spielen';zeig('hud',false);TON.fanfare(true)}
 
 $('bWohn').onclick=()=>{if(S.ph==='titel')los(true,'wohnung')};$('bLos').onclick=()=>{if(S.ph==='titel')los(true,'zimmer')};
-$('bEi').onclick=()=>TOUR.legen();$('bFertig').onclick=()=>TOUR.fertig();$('bWeiter').onclick=()=>TOUR.weiter();$('bSuch').onclick=()=>TOUR.suchen();$('bNeuEi').onclick=()=>{zeig('karte',false);zeig('hud',true);S.fotos=[];TOUR.start()};$('bOhne').onclick=$('bOhne2').onclick=()=>{if(S.ph==='titel')los(false,'zimmer')};
+$('bEi').onclick=()=>TOUR.legen();$('bFertig').onclick=()=>{if(TOUR.frueh())return;if(TOUR.s!=='rein')return TOUR.fertig();TOUR.tuer=null;TOUR.schritt('tuer')};$('bWeiter').onclick=()=>{if(!TOUR.frueh())TOUR.weiter()};$('bSuch').onclick=()=>TOUR.suchen();$('bNeuEi').onclick=()=>{zeig('karte',false);zeig('hud',true);S.fotos=[];TOUR.start()};$('bOhne').onclick=$('bOhne2').onclick=()=>{if(S.ph==='titel')los(false,'zimmer')};
 $('bZu').onclick=titel;$('bEnde').onclick=titel;
 $('bNaechst').onclick=()=>{if(S.i===KINDER.length-1)return album();zeig('karte',false);runde(S.i+1)};
 $('bNochmal').onclick=()=>{if(S.modus==='wohnung')return TOUR.suchen(true);zeig('karte',false);zeig('hud',true);S.fotos=[];runde(0)};
@@ -715,8 +726,8 @@ function bild(dt){
  if(S.ph==='titel'){const q=innerWidth/innerHeight,h=q<.8;KAM.fov=h?50:34;KAM.aspect=q;const a=.62+Math.sin(T*.22)*.09,d=h?1.32:1.45;KAM.position.set(-.35+Math.sin(a)*d,.46,-.45+Math.cos(a)*d);KAM.lookAt(-.35,.24,-.45);KAM.setViewOffset(innerWidth,innerHeight,h?0:innerWidth*.0,innerHeight*(h?.115:.02),innerWidth,innerHeight);KAM.updateProjectionMatrix();KAM.updateMatrixWorld()}
  else if(KAM.view&&KAM.view.enabled)KAM.clearViewOffset();
  TON.ohr(KAM);
- const wohn=S.modus==='wohnung'&&BLICK.art==='raum'&&S.ph!=='titel';if(S.ph==='tour'&&!wohn)TOUR.tick(dt);if(wohn){if(S.ph!=='boden')sichtTick(dt);if(S.ph==='tour')TOUR.tick(dt);
-  if(BLICK.xr&&BLICK.xr.s!=='NORMAL'){S.verl=(S.verl||0)+dt;if(S.verl>2.5&&(S.ph==='tour'||S.ph==='suche')){S.verl=-6;sag('Langsam bewegen, das Handy sucht den Boden.',3)}}else S.verl=0}
+ const wohn=S.modus==='wohnung'&&BLICK.art==='raum'&&S.ph!=='titel';if(S.ph==='tour'&&!wohn)TOUR.tick(dt);if(wohn){if(S.ph!=='boden')sichtTick(dt);if(S.ph==='tour')TOUR.tick(dt)}
+ if(wohn||S.ph==='tour'){if(BLICK.xr&&BLICK.xr.s!=='NORMAL'){S.verl=(S.verl||0)+dt;if(S.verl>2.5&&(S.ph==='tour'||S.ph==='suche')){S.verl=-6;sag('Langsam bewegen, das Handy sucht den Boden.',3)}}else S.verl=0}
  if(S.ph==='boden'){S.zeit+=dt;const gut=BLICK.art!=='raum'||(BLICK.xr&&BLICK.xr.s==='NORMAL');if(wohn){if((S.zeit>2.5&&gut)||S.zeit>9)TOUR.start()}else if(BLICK.art==='raum'){if((S.zeit>2.5&&gut)||S.zeit>9)TOUR.start()}else if((S.zeit>2.8&&gut)||S.zeit>8)runde(0)}
  else if(S.ph==='legen'){S.s+=dt*(wohn?4:2.3);while(S.s>=S.naechst&&S.naechst<S.weg.L-.1){const u=Math.min(1,S.naechst/S.weg.L),p=S.weg.getPointAt(u),t=S.weg.getTangentAt(u);if(wohn){S.h=WEGE.folge(S.h,p.x,p.z);const s=WEGE.sicht(S.h,p.x,p.z,KAM.position,5)?1:0;SPUR.setz(p.x,p.z,Math.atan2(t.x,t.z),T,S.h,s);if(s)TON.tapp(p)}else{SPUR.setz(p.x,p.z,Math.atan2(t.x,t.z),T);TON.tapp(p)}S.naechst+=.15}if(S.s>=S.weg.L-.12)versteck()}
  let nah=false,ziel=null;
@@ -729,7 +740,7 @@ function bild(dt){
    S.drin=nah?S.drin+dt:0;S.ohne=im?0:S.ohne+dt;
    if(!S.entdeckt&&S.drin>.2){S.entdeckt=true;TON.zirp(r.g.position,1.3);r.maul=1;sag('Da ist '+S.k.name+'! Halte den Raptor im Kreis.',5);if(S.k.art==='bummel'||S.k.art==='kreis')S.tun=S.k.art;if(S.k.art!=='kreis'&&weit>NAH+.35)kommHer()}
    // Steht eine Wand dazwischen oder sieht man ihn laenger, ohne ihn zu erwischen, kommt er von selbst hervor
-   S.sehT=im&&!nah?S.sehT+dt:0;S.wandT-=dt;if(S.wandT<0){S.wandT=.5;if(!S.verdeckt&&S.tun!=='kreis'&&(S.sehT>3||weit>grenze(mitte(),Math.atan2(m.x-KAM.position.x,m.z-KAM.position.z))+.2)){if(kommHer(S.entdeckt?null:S.k.name+' kommt zu dir!'))S.sehT=0}}
+   S.sehT=im&&!nah?S.sehT+dt:0;S.wandT-=dt;if(S.wandT<0){S.wandT=.5;if(!S.verdeckt&&S.tun!=='kreis'&&(S.sehT>3||verstellt(m,weit))){if(kommHer(S.entdeckt?null:S.k.name+' kommt zu dir!'))S.sehT=0}}
    if(S.tun==='kommt')v=komm(dt);
    if(S.tun==='wartet'){const e=S.entdeckt?1:0;r.schnueff+=((e?0:.85*stufe(-.2,.3,Math.sin(S.wT*.8)))-r.schnueff)*Math.min(1,dt*5);if(e){ziel=KAM.position;dreheZu(KAM.position,dt,2.6)}}
    else r.schnueff*=Math.max(0,1-dt*6);
