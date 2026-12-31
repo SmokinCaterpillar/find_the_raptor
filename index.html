@@ -35,7 +35,7 @@ h1,h2,p{margin:0}svg{display:block;fill:currentColor}[hidden]{display:none!impor
  <div class="brett">
   <div id="tStart" style="display:grid;gap:12px"><p id="tText">Fünf kleine Raptoren sind ausgebüxt. Wo wollt ihr sie suchen?</p><button id="bWohn" class="knopf">Ganze Wohnung</button><button id="bLos" class="zwei">Nur ein Zimmer</button><button id="bOhne" class="zwei">Ohne Kamera spielen</button></div>
   <div id="tApp" style="display:grid;gap:12px" hidden><p><b id="tGrund">Hier in der App geht die Kamera leider nicht.</b> So klappt es:</p><ol><li>Link kopieren</li><li>Safari oder Chrome öffnen</li><li>Link oben einfügen und Kamera erlauben</li></ol><button id="bLink" class="knopf">Link kopieren</button><button id="bNeu" class="zwei" hidden>Noch einmal versuchen</button><a id="aLink" target="_blank" rel="noopener" style="font-size:14px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text"></a><button id="bOhne2" class="zwei">Ohne Kamera spielen</button></div>
-  <small>Beim Suchen auch auf den Weg schauen. Das Kamerabild bleibt auf eurem Handy.<br>Raumerkennung: <a href="https://github.com/8thwall/engine/blob/main/LICENSE" target="_blank" rel="noopener">8th Wall © 2026 Niantic Spatial, Inc., Lizenz und Haftungsausschluss</a></small>
+  <small>Beim Suchen auch auf den Weg schauen. Das Kamerabild bleibt auf eurem Handy.<br>Raumerkennung: <a href="https://github.com/8thwall/engine/blob/main/LICENSE" target="_blank" rel="noopener">8th Wall © 2026 Niantic Spatial, Inc., Lizenz und Haftungsausschluss</a><br><span id="version"></span></small>
  </div></section>
 
 <style>
@@ -525,6 +525,9 @@ let RECHT=null;const STAND={camera:null,motion:null};
 async function standHolen(){if(!RECHT)return;for(const k of ['camera','motion'])try{const v=await RECHT.state(k);STAND[k]=typeof v==='string'?v:v&&v.state}catch(e){}if(STAND.camera==='unavailable'&&S.ph==='titel')appHinweis()}
 const RECHTDA=window.claude&&claude.use?claude.use('permissions').then(p=>{RECHT=p;return standHolen()}).catch(()=>{}):null;
 function appHinweis(grund){$('tGrund').textContent=grund||'Hier in der App geht die Kamera leider nicht.';zeig('bNeu',!!grund);zeig('tStart',false);zeig('tApp',true)}
+// Version ist der Zeitpunkt der Veroeffentlichung, den der Webserver mitschickt: So muss sie niemand von Hand pflegen.
+// Schickt er keinen, liefert der Browser die aktuelle Zeit. Dann lieber keine falsche Angabe.
+{const d=new Date(document.lastModified),z=n=>String(n).padStart(2,'0');$('version').textContent='Version '+(Math.abs(Date.now()-d)<6e4?'Vorschau':`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`)}
 $('aLink').href=SEITE;$('aLink').textContent=SEITE.replace('https://','');
 $('bLink').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(SEITE);ok=true}catch(e){}$('bLink').textContent=ok?'Kopiert!':'Link hier unten antippen';setTimeout(()=>$('bLink').textContent='Link kopieren',2600)};
 
