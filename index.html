@@ -149,10 +149,14 @@ function hautMat(F){const m=new THREE.MeshStandardMaterial({roughness:.8});m.onB
   .replace('#include <normal_fragment_maps>','normal=kipp(normal,-vViewPosition,gU,(gQ.xy*2.-1.)*.7*(1.-fl));')};
  m.customProgramCacheKey=()=>'haut';return m}
 const LAGEN=9;
-function fellMat(F,i){const m=new THREE.MeshStandardMaterial({roughness:1,envMapIntensity:.9});m.onBeforeCompile=s=>{
+// Das Fell braucht den groessten Teil der Rechenzeit. Darum rechnet es ohne Spiegelungen und mit festem Raumlicht:
+// die Lichtkiste aus dem naechsten Skript als 9 Zahlen je Farbe. Wer dort das Licht aendert, muss sie neu berechnen.
+const RAUMLICHT=`vec3 raumlicht(vec3 n){return max(vec3(1.611,1.432,1.264)+vec3(1.731,1.631,1.449)*n.y+vec3(0.122,0.097,0.070)*n.z+vec3(-0.519,-0.594,-0.741)*n.x+vec3(-0.339,-0.387,-0.480)*n.x*n.y+vec3(0.063,0.050,0.036)*n.y*n.z+vec3(-0.226,-0.226,-0.228)*(3.*n.z*n.z-1.)+vec3(0.035,0.028,0.019)*n.x*n.z+vec3(-0.327,-0.247,-0.113)*(n.x*n.x-n.y*n.y),0.);}`;
+function fellMat(F,i){const m=new THREE.MeshLambertMaterial();m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,F,{uLage:{value:(i+1)/LAGEN},uLang:{value:.038}});
   VERT(s,`\n { float L=fl(position)*(1.-.45*smoothstep(.70,.84,position.z)); vec3 d=normalize(normal+vec3(0.,-.42,-.75)*uLage); transformed+=d*uLage*uLang*L*(1.+.35*sin(position.z*30.+position.y*21.)); transformed.x+=sin(uWehen+position.z*8.)*.006*uLage*uLage; }`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\n uniform float uLage; ${MUSTER}`)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\n uniform float uLage; ${MUSTER} ${RAUMLICHT}`)
+  .replace('#include <lights_fragment_maps>','irradiance+=raumlicht(inverseTransformDirection(normal,viewMatrix));')
   .replace('#include <map_fragment>',`float fl=flaum(); if(fl<.06)discard; vec3 an=abs(vRn); vec2 u=an.x>an.y&&an.x>an.z?vR.zy:an.y>an.z?vR.zx:vR.xy; u*=vec2(105.,105.); u+=vec2(r3(vR*14.),r3(vR*14.+7.))*1.6; vec2 z=floor(u),q=fract(u)-.5; float hh=h3(vec3(z,1.7)); vec2 vs=(vec2(h3(vec3(z,4.)),h3(vec3(z,9.)))-.5)*.45;
    float dick=(hh*.75+.4)*min(1.,fl*1.4)-uLage; if(dick<0.||length(q-vs)>.18+.55*dick)discard;
    diffuseColor.rgb*=farbe()*(.64+.66*uLage)*(.82+.36*hh);`)};
@@ -174,7 +178,7 @@ class Raptor{
   this.in.add(bs[0]);this.in.updateMatrixWorld(true);const sk=new THREE.Skeleton(bs);
   const mk=(geo,m)=>{const s=new THREE.SkinnedMesh(geo,m);s.bind(sk,new THREE.Matrix4());s.frustumCulled=false;this.in.add(s);return s};
   this.haut=mk(M.nah,hautMat(this.F));this.haut.castShadow=this.haut.receiveShadow=true;
-  this.fell=[];for(let i=0;i<LAGEN;i++){const s=mk(M.fell,fellMat(this.F,i));s.renderOrder=2+i;this.fell.push(s)}
+  this.fell=[];for(let i=0;i<LAGEN;i++){const s=mk(M.fell,fellMat(this.F,i));s.renderOrder=-1-i;this.fell.push(s)} // aussen zuerst: Verdecktes wird nicht mehr gerechnet
   // Kindchenschema: grosser Kopf, grosse Augen, kurzer Schwanz
   this.KS=1.42;this.b.kopf.scale.setScalar(this.KS);this.b.hals0.scale.set(1.08,1,1);for(const k of 'LR')this.b['h4_'+k].scale.setScalar(1.16);
   const a=M.j.auge;_at=_at||augTex();const eg=new THREE.SphereGeometry(1,24,18),em=new THREE.MeshPhysicalMaterial({map:_at,roughness:.08,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5}),lm=new THREE.MeshStandardMaterial({color:new THREE.Color(ruecken).multiplyScalar(.42),roughness:.9});
@@ -224,14 +228,20 @@ const R=new THREE.WebGLRenderer({canvas:$('welt'),antialias:true,alpha:true,powe
 R.setClearColor(0,0);R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const SZ=new THREE.Scene(),KAM=new THREE.PerspectiveCamera(60,1,.05,30);KAM.rotation.order='YXZ';
 let DPR=1;function groesse(){DPR=Math.min(devicePixelRatio||1,2)*GUETE.k;R.setPixelRatio(DPR);R.setSize(innerWidth,innerHeight,false);KAM.aspect=innerWidth/innerHeight}
-const GUETE={k:1,t:0,n:0};
+// Langsame Handys: Stufe fuer Stufe weniger Bildpunkte und Fell, sobald es unter etwa 45 Bilder pro Sekunde faellt.
+// Bringt das nichts und laufen rund 30, bremst nicht das Spiel, sondern z. B. der Stromsparmodus: dann zurueck auf Stufe 1.
+const GUETE={k:1,n:0,fell:LAGEN,STUFEN:[[1,LAGEN],[.8,6],[.66,5],[.55,4]],t:[],pause:0,erst:0,fest:false,
+ setz(n){this.n=n;[this.k,this.fell]=this.STUFEN[n];groesse();if(BLICK._gr&&BLICK.xr)BLICK._gr()},
+ miss(dt){if((this.pause-=dt)>0)return;const j=performance.now();if(!this.t.length)this.seit=j;this.t.push(dt);if(this.t.length<30&&(this.t.length<4||j-this.seit<1000))return;const m=this.t.sort((a,b)=>a-b)[this.t.length>>1];this.t=[];
+  if(this.n===3&&!this.fest){this.fest=true;if(m>this.erst*.92&&m<.036)this.setz(1);return}
+  if(m>(this.fest?.036:.0225)&&this.n<3){this.erst=this.erst||m;this.setz(this.n+1);this.pause=.3}}};
 { // Umgebungslicht: ein heller Raum mit Fenster und Deckenlampe
  const s=new THREE.Scene(),b=(w,h,d,x,y,z,c,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);s.add(m)};
  b(20,10,20,0,3,0,'#b9ab98',.55);b(20,.1,20,0,-1.9,0,'#7a5a3c',.5);b(5,.1,5,0,7.8,0,'#fff3df',7);b(.1,5,6,-9.8,4,0,'#dfeaff',7);b(6,3,.1,2,3,9.8,'#ffe7c8',2);
  const p=new THREE.PMREMGenerator(R);SZ.environment=p.fromScene(s,.04).texture;p.dispose()}
 const SONNE=new THREE.DirectionalLight(0xfff1dd,2.2);SONNE.castShadow=true;SONNE.shadow.mapSize.set(1024,1024);SONNE.shadow.normalBias=.004;SONNE.shadow.radius=5;SZ.add(SONNE,SONNE.target);
 function sonneAuf(p,w=.75){SONNE.target.position.copy(p);SONNE.position.set(p.x-1.0,p.y+2.6,p.z+1.0);const c=SONNE.shadow.camera;if(c.right!==w){Object.assign(c,{left:-w,right:w,top:w,bottom:-w,near:.1,far:7});c.updateProjectionMatrix()}}
-const SCHATTEN=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.36,depthWrite:false}));SCHATTEN.receiveShadow=true;SCHATTEN.renderOrder=1;SZ.add(SCHATTEN);
+const SCHATTEN=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.36,depthWrite:false}));SCHATTEN.receiveShadow=true;SCHATTEN.renderOrder=1;SZ.add(SCHATTEN);
 const FLECK=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:leinwand(128,128,c=>{const q=c.createRadialGradient(64,64,3,64,64,63);q.addColorStop(0,'rgba(20,12,6,.8)');q.addColorStop(.5,'rgba(20,12,6,.34)');q.addColorStop(1,'rgba(20,12,6,0)');c.fillStyle=q;c.fillRect(0,0,128,128)}),transparent:true,depthWrite:false,toneMapped:false}));FLECK.renderOrder=1;SZ.add(FLECK);
 
 // ---- Fussspuren: Raptoren treten nur mit zwei Zehen auf, die Sichelkralle bleibt oben
@@ -377,7 +387,7 @@ const BLICK={art:null,video:null,hell:.5,ton:[1,1,1],bereit:false,yaw:0,pitch:-.
  async film(s,lage){const v=$('film');v.srcObject=s;this.strom=s;v.hidden=false;try{await v.play()}catch(e){}this.video=v;s.getVideoTracks()[0].addEventListener('ended',()=>{if(this.strom===s)this.verloren=true});this.setz(lage?'dreh':'wisch')},
  setz(art){this.art=art;this.bereit=true;this.schub=0;this.pos.set(0,art==='wisch'&&!this.video?1.05:HOEHE,0);this.yaw=0;this.pitch=-.46;if(!this._uhr)this.uhr()},
  uhr(){let l=performance.now();const f=t=>{if(this.art==='raum'){this._uhr=0;return}this._uhr=requestAnimationFrame(f);const dt=Math.min(.05,(t-l)/1000);l=t;this.onBild&&this.onBild(dt)};this._uhr=requestAnimationFrame(f)},
- raum(){const c=$('xr');c.hidden=false;const gr=()=>{const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d};gr();this._gr=gr;addEventListener('resize',gr);
+ raum(){const c=$('xr');c.hidden=false;const gr=()=>{const d=Math.min(devicePixelRatio||1,2)*(GUETE.n>2?.65:1);c.width=innerWidth*d;c.height=innerHeight*d};gr();this._gr=gr;addEventListener('resize',gr);
   return new Promise((ok,no)=>{let fertig=false,letzt=performance.now();const aus=setTimeout(()=>{if(!fertig)no(new Error('Raumerkennung antwortet nicht'))},14000);
    const X=window.XR8;X.XrController.configure({scale:'responsive',disableWorldTracking:false,enableLighting:false,enableWorldPoints:true});
    const mein={name:'raptor',
@@ -404,7 +414,7 @@ const BLICK={art:null,video:null,hell:.5,ton:[1,1,1],bereit:false,yaw:0,pitch:-.
   if(this.video)this.licht(dt,this.video)},
  vor(w){if(w){KAM.getWorldDirection(_bv);_bv.y=0;if(_bv.lengthSq()>1e-4)this.pos.addScaledVector(_bv.normalize(),w)}if(!this.video){this.pos.x=klemm(this.pos.x,-1.55,1.55);this.pos.z=klemm(this.pos.z,-1.65,1.65)}KAM.position.copy(this.pos);KAM.updateMatrixWorld()},
  // Helligkeit und Farbe des Kamerabilds messen, damit der Raptor zum Zimmer passt
- licht(dt,q){this.lt=(this.lt||0)-dt;if(this.lt<=0){this.lt=.45;try{const c=this._lc||(this._lc=Object.assign(document.createElement('canvas'),{width:12,height:12})),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(q,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4*255;r/=n;g/=n;b/=n;const l=(r+g+b)/3;if(l>.004){this.zh=l;this.zt=[r/l,g/l,b/l]}}catch(e){}}
+ licht(dt,q){this.lt=(this.lt||0)-dt;if(this.lt<=0){this.lt=1.2;try{const c=this._lc||(this._lc=Object.assign(document.createElement('canvas'),{width:12,height:12})),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(q,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4*255;r/=n;g/=n;b/=n;const l=(r+g+b)/3;if(l>.004){this.zh=l;this.zt=[r/l,g/l,b/l]}}catch(e){}}
   if(this.zt){const k=1-Math.exp(-dt*2);this.hell+=(this.zh-this.hell)*k;for(let i=0;i<3;i++)this.ton[i]+=(this.zt[i]-this.ton[i])*k}}
 };
 const _bq=new THREE.Quaternion(),_be=new THREE.Euler(),_bs=new THREE.Quaternion(),_bz=new V3(0,0,1),_kipp=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),_bv=new V3();
@@ -559,7 +569,8 @@ let WACH=null;async function wach(){try{WACH=await navigator.wakeLock.request('s
 function titel(){BLICK.stopp();try{WACH&&WACH.release()}catch(e){}WACH=null;EI.weg();S.verdeckt=false;for(const i of ['bEi','plan','bFertig','kEier'])zeig(i,false);BLICK.setz('wisch');S.ph='titel';zeig('hud',false);zeig('karte',false);zeig('titel',true);zeig('tStart',true);zeig('tApp',false);zimmerAn(true);neuerRaptor(KINDER[0]);S.r.g.position.set(-.35,0,-.45);S.r.g.rotation.y=.55;SPUR.leer();SPUR.abschnitt('#ffd24a');for(let i=0;i<11;i++){const t=i/10;SPUR.setz(misch(-1.5,-.42,t),misch(-1.75,-.62,t)+Math.sin(t*3)*.22,.7,S.t-20+i*.01)}if(STAND.camera==='unavailable')appHinweis();
  try{const t=+sessionStorage.getItem('raptor-los');if(t&&Date.now()-t<180000)$('tText').textContent='Kamera erlaubt! Jetzt noch einmal tippen, dann geht es los.';sessionStorage.removeItem('raptor-los')}catch(e){}}
 
-function neuerRaptor(k){if(S.r){SZ.remove(S.r.g);S.r.g.traverse(o=>{if(o.material&&o.isSkinnedMesh)o.material.dispose()})}S.k=k;S.r=new Raptor(k);S.r.fellStufe(GUETE.n>1?6:LAGEN);SZ.add(S.r.g)}
+// Der erste Raptor behaelt seine Materialien: Sonst wirft three.js die Shader weg und baut sie bei jedem Raptor neu (Ruckler)
+function neuerRaptor(k){if(S.r){SZ.remove(S.r.g);if(S.r!==S.erster){S.r.haut.skeleton.dispose();S.r.g.traverse(o=>{if(o.material&&o.isSkinnedMesh)o.material.dispose()})}}S.k=k;S.r=new Raptor(k);S.erster=S.erster||S.r;SZ.add(S.r.g)}
 function nest(){$('nest').innerHTML=KINDER.map((k,i)=>`<i class="${S.fotos[i]?'da':i===S.i?'jetzt':''}" style="--f:${k.feder}"><svg viewBox="0 0 64 80"><use href="#tapse"/></svg></i>`).join('');S.fotos.forEach((f,i)=>{if(f)$('nest').children[i].style.backgroundImage=`url(${f})`});$('nest').setAttribute('aria-label',S.fotos.length+' von 5 Raptoren gefangen')}
 
 // Weg um die Spielerin herum, damit er auch in kleinen Zimmern passt
@@ -615,6 +626,7 @@ addEventListener('resize',groesse);document.addEventListener('gesturestart',e=>e
 
 S.t=20;
 function bild(dt){
+ GUETE.miss(dt); // vor dem Zeichnen: Eine neue Groesse leert das Bild
  S.t+=dt;const T=S.t,r=S.r;SPUR.m.uniforms.uZ.value=T;SPUR.m.uniforms.uRuf.value=Math.max(0,SPUR.m.uniforms.uRuf.value-dt*.45);
  if(sagT>0&&(sagT-=dt)<=0)sag('');
  if(BLICK.art==='wisch'&&S.ph!=='titel'){const l=(TA.ArrowLeft||TA.a||0)-(TA.ArrowRight||TA.d||0);BLICK.yaw+=l*dt*1.7;if(TA.ArrowUp||TA.w)BLICK.geh=1;else if(!$('bGeh').classList.contains('an'))BLICK.geh=0}
@@ -649,7 +661,7 @@ function bild(dt){
    if(S.ohne>(wohn?35:16)&&!S.erinnert){S.erinnert=true;sag('Drück auf Rufen, dann antwortet '+S.k.name+'.',5)}if(im)S.erinnert=false}
   if(S.ph==='fang'){S.zeit+=dt;ziel=KAM.position;weiche(dt);dreheZu(KAM.position,dt,6);r.schnueff=0;if(S.zeit>1.9&&!S.fotos[S.i]?.length)S.knips=true;if(S.zeit>2.7){r.freu=.0;karte()}}
   if(S.ph==='karte'){ziel=KAM.position;r.freu=Math.max(0,r.freu-dt)}
-  r.tick(dt,v,ziel);
+  r.tick(dt,v,ziel);r.fellStufe(Math.min(GUETE.fell,S.ph==='titel'||d<1?LAGEN:d<1.6?7:5));
   // Pfeil am Rand, wenn lange nichts zu sehen ist oder gerufen wurde
   let zeigP=S.hilfe>0||S.ohne>11,pvor=vor;if(wohn&&S.ph==='suche'&&S.verdeckt){B2.copy(spurZiel()).applyMatrix4(KAM.matrixWorldInverse);C2.copy(B2).applyMatrix4(KAM.projectionMatrix);pvor=B2.z<0;const da=pvor&&Math.abs(C2.x)<.9&&Math.abs(C2.y)<1;S.zielT=da?0:S.zielT+dt;zeigP=!da&&(S.hilfe>0||S.zielT>4)}
   const pf=S.ph==='suche'&&!im&&zeigP;$('pfeil').classList.toggle('an',pf);if(pf){let x=B2.x,y=B2.y;if(!pvor){y=0;x=x>=0?1:-1}const w=Math.atan2(-y,x);$('pfeil').style.transform=`translate(${innerWidth/2+Math.cos(w)*(innerWidth/2-52)}px,${innerHeight/2+Math.sin(w)*(innerHeight/2-190)}px) rotate(${w}rad)`}
@@ -658,10 +670,8 @@ function bild(dt){
  }else{FLECK.visible=false;if(S.ph==='tour')SCHATTEN.visible=true;$('pfeil').classList.remove('an')}
  if(S.kamera&&S.ph!=='titel'){const l=BLICK.hell;R.toneMappingExposure=misch(.42,1.22,stufe(.05,.62,l));const t=BLICK.ton;SONNE.color.setRGB(misch(1,t[0],.7),misch(.96,t[1],.7),misch(.9,t[2],.7));SPUR.m.uniforms.uHell.value=misch(.45,1.1,stufe(.05,.6,l));SCHATTEN.material.opacity=misch(.2,.4,l)}else{R.toneMappingExposure=1.02;SONNE.color.set(0xfff1dd);SPUR.m.uniforms.uHell.value=1}
  const f=S.ph==='fang'?1:S.p;$('ring').style.setProperty('--p',(f*578).toFixed(0));$('ring').style.setProperty('--o',f>.01?1:0);$('ring').classList.toggle('nah',nah&&S.ph==='suche');$('ring').style.visibility=S.ph==='suche'||S.ph==='legen'||S.ph==='boden'&&BLICK.art==='raum'?'':'hidden';$('bRuf').disabled=S.ph!=='suche'||S.rufT>0;
- konfettiTick(dt);R.render(SZ,KAM);
+ konfettiTick(dt);R.shadowMap.autoUpdate=!GUETE.n;R.shadowMap.needsUpdate=S.gerade=!S.gerade;R.render(SZ,KAM);
  if(S.knips){S.knips=false;S.fotos[S.i]=knips()||' ';TON.foto();const b=$('blitz');b.classList.remove('an');void b.offsetWidth;b.classList.add('an')}
- // Bei langsamen Handys Aufloesung und Fell sparen
- GUETE.t=GUETE.t*.97+dt*.03;GUETE.z=(GUETE.z||0)+dt;if(GUETE.z>4&&GUETE.t>.042&&GUETE.n<3&&S.ph!=='laden'){GUETE.n++;GUETE.k=[1,.82,.68,.55][GUETE.n];GUETE.z=0;groesse();if(S.r)S.r.fellStufe(GUETE.n>1?6:LAGEN)}
 }
 let RING=110;function ringMass(){RING=klemm(Math.min(innerWidth,innerHeight)*.31,92,190);$('ring').style.setProperty('--r',RING*2+'px')}addEventListener('resize',ringMass);ringMass();
 BLICK.onBild=dt=>{if(S.ph!=='laden'&&!S.wartet)bild(dt)};
