@@ -820,8 +820,9 @@ function bild(dt){
   // Pfeil am Rand, wenn lange nichts zu sehen ist oder gerufen wurde
   const pfeil=regel().pfeil;let zeigP=S.hilfe>0||S.ohne>pfeil[0],pvor=vor;if(wohn&&S.ph==='suche'&&S.verdeckt){B2.copy(spurZiel()).applyMatrix4(KAM.matrixWorldInverse);C2.copy(B2).applyMatrix4(KAM.projectionMatrix);pvor=B2.z<0;const da=pvor&&Math.abs(C2.x)<.9&&Math.abs(C2.y)<1;S.zielT=da?0:S.zielT+dt;zeigP=!da&&(S.hilfe>0||S.zielT>pfeil[1]);
    if(da&&S.hilfe>0&&S.level>2){zeigP=true;B2.set(C2.x*.6,1,-1)}} // geradeaus, wo keine Spur mehr liegt
-  // Bei steil gesenktem Handy liegt ein fliegendes Tier rechnerisch hinter der Kamera, ist aber oben. Nur was mehr hinten als oben ist, bekommt links oder rechts
-  const pf=S.ph==='suche'&&!im&&zeigP;$('pfeil').classList.toggle('an',pf);if(pf){let x=B2.x,y=B2.y;if(!pvor&&B2.z>y){y=0;x=x>=0?1:-1}const w=Math.atan2(-y,x);$('pfeil').style.transform=`translate(${innerWidth/2+Math.cos(w)*(innerWidth/2-52)}px,${innerHeight/2+Math.sin(w)*(innerHeight/2-190)}px) rotate(${w}rad)`}
+  // Bei steil gesenktem Handy liegt ein fliegendes Tier rechnerisch hinter der Kamera, ist aber oben. Zeigt das Handy nach oben
+  // (elements[9]<0), stimmt 'hinten' dagegen, und der Pfeil geht wie sonst nach links oder rechts
+  const pf=S.ph==='suche'&&!im&&zeigP;$('pfeil').classList.toggle('an',pf);if(pf){let x=B2.x,y=B2.y;if(!pvor&&(B2.z>y||KAM.matrixWorld.elements[9]<0)){y=0;x=x>=0?1:-1}const w=Math.atan2(-y,x);$('pfeil').style.transform=`translate(${innerWidth/2+Math.cos(w)*(innerWidth/2-52)}px,${innerHeight/2+Math.sin(w)*(innerHeight/2-190)}px) rotate(${w}rad)`}
   // Schatten und Licht
   const g=r.g.position,h=r.hopp||0;FLECK.visible=SCHATTEN.visible=!S.verdeckt;if(!S.kamera||S.k.fliegt)SCHATTEN.visible=false;FLECK.position.set(g.x,.004,g.z);FLECK.rotation.y=r.g.rotation.y;FLECK.scale.set(.20*r.gr/.29,1,.40*r.gr/.29);FLECK.material.opacity=S.k.fliegt?.3:.75*(1-klemm(h*5,0,.7));SCHATTEN.position.set(g.x,.0025,g.z);sonneAuf(S.kamera?g:B2.set(g.x,0,g.z),S.kamera?.75:1.5)
  }else{FLECK.visible=false;$('pfeil').classList.toggle('an',S.ph==='tour'&&!!TOUR.pfeil)}
