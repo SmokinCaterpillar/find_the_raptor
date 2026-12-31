@@ -699,7 +699,7 @@ let gestenFrage=0;async function starten(kamera){
   if(XRDA){const ok=await frist(XRDA,15000);BLICK.ohneRaum=!ok||!raumGeht()}
   try{await BLICK.start({kamera:true})}catch(e){S.wartet=false;BLICK.stopp();BLICK.setz('wisch');zeig('warte',false);titel();return appHinweis(e&&e.name==='NotFoundError'?'Hier ist keine Kamera zu finden.':location.protocol==='https:'?'Die Kamera ging nicht an.':'Als Datei geöffnet bekommt das Spiel hier keine Kamera.')}
  }else await BLICK.start({kamera:false});
- S.wartet=false;GUETE.neu();S.kamera=kamera;zeig('warte',false);zeig('titel',false);zeig('hud',true);zeig('live',kamera);zeig('bRuf',true);if(kamera)wach();if(BLICK.art!=='raum'){if(kamera&&S.modus==='wohnung')setTimeout(()=>sag('Auf diesem Handy klappt leider nur ein Zimmer. Folge den Fußspuren!',6),3200);S.modus='zimmer'}zeig('bGeh',BLICK.art==='wisch');zimmerAn(!kamera);S.fotos=[];S.i=0;nest();if(KAM.view)KAM.clearViewOffset();BLICK.tick(1,false);
+ S.wartet=false;GUETE.neu();S.kamera=kamera;zeig('warte',false);zeig('titel',false);zeig('hud',true);zeig('live',kamera);zeig('bRuf',true);if(kamera)wach();if(BLICK.art!=='raum'){if(kamera&&S.modus==='wohnung')setTimeout(()=>sag('Auf diesem Handy klappt leider nur ein Zimmer. '+regel().tipp,6),3200);S.modus='zimmer'}zeig('bGeh',BLICK.art==='wisch');zimmerAn(!kamera);S.fotos=[];S.i=0;nest();if(KAM.view)KAM.clearViewOffset();BLICK.tick(1,false);
  if(kamera&&BLICK.art!=='wisch'){S.ph='boden';S.zeit=0;S.r&&(S.r.g.visible=false);SPUR.leer();sag(BLICK.art==='raum'?'Zeig mit dem Handy auf den Boden und beweg es langsam.':'Zeig mit dem Handy auf den Boden und dreh dich langsam.',99)}else runde(0)}
 
 // Bildschirm anlassen, sonst geht beim Suchen die Orientierung verloren
@@ -715,7 +715,8 @@ function nest(){$('nest').innerHTML=regel().wer.map((k,i)=>`<i class="${S.fotos[
 
 // Weg um die Spielerin herum, damit er auch in kleinen Zimmern passt
 const vorne=()=>{KAM.getWorldDirection(A);if(Math.hypot(A.x,A.z)<.25){A.set(0,1,0).applyQuaternion(KAM.quaternion);if(KAM.getWorldDirection(B2).y>0)A.negate()}return Math.atan2(A.x,A.z)};
-const mitte=()=>S.kamera?B2.set(KAM.position.x,0,KAM.position.z).clone():new V3(0,0,-.1);
+// Ohne die Hilfsvektoren A und B2: bild() ruft das hier auf, waehrend in B2 die Richtung fuer den Pfeil steht
+const mitte=()=>S.kamera?new V3(KAM.position.x,0,KAM.position.z):new V3(0,0,-.1);
 function bogen(m,w0,seite,winkel,r0,r1,vor,G,start){const p=[];if(r0>0&&vor)for(const [e,q] of [[r0+.62,-.10],[r0+.30,-.05]]){const w=w0+seite*q,l=G?Math.min(e,G(w)+(e-r0)*.3):e;p.push(new V3(m.x+Math.sin(w)*l,0,m.z+Math.cos(w)*l))}for(let i=0;i<=9;i++){const t=i/9,w=w0+seite*winkel*t;let r=misch(r0,r1,t)+Math.sin(t*9+w0)*.10*Math.min(1,t*4);if(G&&!(start&&!i))r=Math.min(r,G(w));p.push(new V3(m.x+Math.sin(w)*r,0,m.z+Math.cos(w)*r))}const k=new THREE.CatmullRomCurve3(p);k.L=k.getLength();return k}
 const RADIUS=()=>S.kamera?[1.2,1.35]:[1.15,1.5];
 const NAH=1.1; // so nah kommt ein Raptor heran, wenn man ihn ruft oder nicht zu ihm kann
@@ -729,7 +730,7 @@ function plan(m,w0,seite,winkel,r0,r1,vor,start){if(!S.kamera)return bogen(m,w0,
   if(k<bk){bk=k;best=[se,wi,a,e]}}
  S.seite=best[0];return bogen(m,w0,best[0],best[1],best[2],best[3],vor,G,start)}
 function runde(i){S.i=i;const k=regel().wer[i];nest();neuerRaptor(k);S.r.g.visible=false;SPUR.leer();SPUR.abschnitt(k.feder);S.verdeckt=false;S.seite=Math.random()<.5?1:-1;const [r0,r1]=RADIUS();if(S.modus==='wohnung')rundeW();else S.weg=plan(mitte(),vorne(),S.seite,k.winkel*(.92+Math.random()*.16),r0,r1,true);S.spur=S.weg;
- S.ph='legen';S.s=0;S.spur0=S.naechst=S.modus==='wohnung'?Math.min(.7,S.weg.L*.3):.05;S.gelaufen=0;S.tief=false;S.p=0;S.drin=0;S.entdeckt=false;S.ohne=0;S.flitz=regel().flucht??k.flitz??0;S.zirpT=2.5;S.rufT=0;S.hilfe=0;sag((i?'':'Level '+(S.level+1)+'! ')+k.name+(k.fliegt?' ist ausgeflogen. ':' ist ausgebüxt. ')+regel().tipp+(k.fliegt?' Schau nach oben!':''),i&&S.level<4?6:8);TON.zirp(S.weg.getPointAt(0))}
+ S.ph='legen';S.s=0;S.spur0=S.naechst=S.modus==='wohnung'?Math.min(.7,S.weg.L*.3):.05;S.gelaufen=0;S.tief=S.leise=false;S.p=0;S.drin=0;S.entdeckt=false;S.ohne=0;S.flitz=regel().flucht??k.flitz??0;S.zirpT=2.5;S.rufT=0;S.hilfe=0;sag((i?'':'Level '+(S.level+1)+'! ')+k.name+(k.fliegt?' ist ausgeflogen. ':' ist ausgebüxt. ')+regel().tipp+(k.fliegt&&S.level<4?' Schau nach oben!':''),i&&S.level<4?6:8);TON.zirp(S.weg.getPointAt(0))}
 function versteck(){if(S.modus==='wohnung'){S.h=S.ei.h;EI.schaleAn(S.k,S.weg.getPointAt(1),0)}const e=S.weg,p=e.getPointAt(1),t=e.getTangentAt(1),g=S.r.g;g.position.copy(p);g.rotation.y=Math.atan2(t.x,t.z);g.visible=true;S.basis=p.clone();S.fR=0;S.fw=Math.random()*TAU;S.y=flugHoehe();if(S.k.fliegt)g.position.y=S.y;S.m0=mitte();S.wandT=.6;S.sehT=0;S.nahe=NAH;S.gekommen=false;S.ph='suche';S.tun='wartet';S.wT=0;S.strecke=0}
 function schrittSpur(d,laut){const g=S.r.g,f=S.k.fliegt,l=S.tun==='flitzt';S.gelaufen+=d;S.strecke+=d;if(S.strecke<=(f?.4:.125))return;S.strecke=0;
  if(!S.leise&&regel().spur(l?S.s:S.gelaufen,l?S.weg.L:Infinity)&&(!f||(S.feder=!S.feder)))SPUR.setz(g.position.x,g.position.z,g.rotation.y,S.t,S.modus==='wohnung'?S.h:-1,S.verdeckt?0:1,f);if(laut)f?TON.flatter(g.position):TON.tapp(g.position)}
@@ -764,10 +765,11 @@ $('bZu').onclick=titel;$('bEnde').onclick=()=>{S.level=Math.min(S.level+1,LEVEL.
 $('bNaechst').onclick=()=>{if(S.i===regel().wer.length-1)return album();zeig('karte',false);runde(S.i+1)};
 const vonVorn=()=>{if(S.modus==='wohnung')return TOUR.suchen(true);zeig('karte',false);zeig('hud',true);S.fotos=[];runde(0)};
 $('bNochmal').onclick=vonVorn;
-// Der Knopf liegt dort, wo eben noch 'Alle Fotos ansehen' stand: Ein doppelter Tipp darf das Album nicht ueberspringen
-$('bLevel').onclick=()=>{if(performance.now()-S.albumT<700)return;S.level++;vonVorn()};
+$('bLevel').onclick=()=>{S.level++;vonVorn()};
+// Die Knoepfe liegen dort, wo eben noch 'Alle Fotos ansehen' stand: Ein doppelter Tipp darf das Album nicht ueberspringen
+$('kGross').addEventListener('click',e=>{if(performance.now()-S.albumT<700)e.stopPropagation()},true);
 $('bTon').onclick=()=>{const an=!TON.an;TON.laut(an);$('bTon').setAttribute('aria-pressed',an);$('wellen').toggleAttribute('hidden',!an);$('stumm').toggleAttribute('hidden',an)};
-$('bRuf').onclick=()=>{if(S.ph!=='suche'||S.rufT>0)return;S.rufT=3.2;TON.ruf();setTimeout(()=>{if(S.ph!=='suche')return;S.r.maul=1;SPUR.m.uniforms.uRuf.value=1;if(S.modus==='wohnung'&&S.verdeckt){S.hilfe=3;TON.zirp(spurZiel(2),1.4);if(S.rufe++&&kommRoute())sag(S.k.name+' kommt dir ein Stück entgegen!',3.5);else sag('Hörst du '+S.k.name+'? Folge '+(S.level>2?'dem Pfeil!':'der Spur!'),3.5);return}TON.zirp(S.r.g.position,1.5);S.hilfe=S.level>2?3:1.8;S.tief=true;if(S.gekommen)S.nahe=Math.max(.7,S.nahe-.2);kommHer(S.k.name+' kommt zu dir!');SPUR.m.uniforms.uRuf.value=1},620)};
+$('bRuf').onclick=()=>{if(S.ph!=='suche'||S.rufT>0)return;S.rufT=3.2;TON.ruf();setTimeout(()=>{if(S.ph!=='suche')return;S.r.maul=1;S.tief=true;SPUR.m.uniforms.uRuf.value=1;if(S.modus==='wohnung'&&S.verdeckt){S.hilfe=3;TON.zirp(spurZiel(2),1.4);if(S.rufe++&&kommRoute())sag(S.k.name+' kommt dir ein Stück entgegen!',3.5);else sag('Hörst du '+S.k.name+'? Folge '+(S.level>2?'dem Pfeil!':'der Spur!'),3.5);return}TON.zirp(S.r.g.position,1.5);S.hilfe=S.level>2?3:1.8;if(S.gekommen)S.nahe=Math.max(.7,S.nahe-.2);kommHer(S.k.name+' kommt zu dir!');SPUR.m.uniforms.uRuf.value=1},620)};
 {const g=$('bGeh'),an=e=>{e.preventDefault();BLICK.geh=1;g.classList.add('an')},aus=()=>{BLICK.geh=0;g.classList.remove('an')};g.addEventListener('pointerdown',an);for(const n of ['pointerup','pointercancel','pointerleave'])g.addEventListener(n,aus);g.addEventListener('contextmenu',e=>e.preventDefault())}
 {let z=null;const w=$('welt');w.addEventListener('pointerdown',e=>{z={x:e.clientX,y:e.clientY,id:e.pointerId};try{w.setPointerCapture(e.pointerId)}catch(x){}if(S.ph==='titel'&&S.r&&S.r.freu<=0){TON.start();S.r.freu=1;TON.kicher(null)}});
  w.addEventListener('pointermove',e=>{if(!z||e.pointerId!==z.id||BLICK.art!=='wisch')return;const f=KAM.fov*Math.PI/180/innerHeight*1.35;BLICK.yaw+=(e.clientX-z.x)*f;BLICK.pitch=klemm(BLICK.pitch+(e.clientY-z.y)*f,-1.25,.6);z.x=e.clientX;z.y=e.clientY});for(const n of ['pointerup','pointercancel'])w.addEventListener(n,()=>z=null)}
