@@ -1,8 +1,8 @@
 # Wo steckt der Raptor?
 
-An augmented reality hide-and-seek game for kids, played in the phone browser. Five baby
-velociraptors have escaped. Follow their footprints across your own floor, find them and catch
-them. The game itself is in German.
+An augmented reality hide-and-seek game for kids, played in the phone browser. Baby velociraptors
+have escaped. Follow their footprints across your own floor, find them and catch them. In five
+levels they get harder to find, and some of them fly. The game itself is in German.
 
 **Play: https://smokincaterpillar.github.io/find_the_raptor/**
 
@@ -34,6 +34,23 @@ from where it hides.
 
 Without a camera, drag to look around and hold **Laufen** to walk. On a keyboard, use the arrow
 keys or `W`, `A`, `D`, and the space bar to call.
+
+## Levels
+
+Every level hides five animals and is harder than the one before. Levels 3 to 5 add Microraptors:
+small dinosaurs with four wings that circle above their hiding place.
+
+| Level | Who hides | What makes it harder |
+| --- | --- | --- |
+| 1 | Raptors | Footprints lead all the way |
+| 2 | Raptors | The footprints have gaps, and the arrow helps later |
+| 3 | Microraptors | Only a few lost feathers, and you have to look up |
+| 4 | Both | The trail stops halfway, and every animal escapes once |
+| 5 | Both | No trail, only sounds, and every animal escapes twice |
+
+**Rufen** helps in every level, also with the sound off: an arrow shows the way. One scan is enough
+for all levels. The phone remembers the highest level you reached, and the start page lets you
+start at any level up to that one.
 
 ## Privacy
 
