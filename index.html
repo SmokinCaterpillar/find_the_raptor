@@ -228,7 +228,7 @@ const R=new THREE.WebGLRenderer({canvas:$('welt'),antialias:true,alpha:true,powe
 R.setClearColor(0,0);R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const SZ=new THREE.Scene(),KAM=new THREE.PerspectiveCamera(60,1,.05,30);KAM.rotation.order='YXZ';
 let DPR=1;function groesse(){DPR=Math.min(devicePixelRatio||1,2)*GUETE.k;R.setPixelRatio(DPR);R.setSize(innerWidth,innerHeight,false);KAM.aspect=innerWidth/innerHeight}
-// Langsame Handys: Stufe fuer Stufe weniger Bildpunkte und Fell, solange es unter 28 Bildern pro Sekunde laeuft.
+// Langsame Handys: Stufe fuer Stufe weniger Bildpunkte und Fell, solange es unter etwa 25 Bildern pro Sekunde laeuft.
 // Mehr bringt nichts: Die Kamera liefert 30, und im Stromsparmodus zeigt das Handy ohnehin nicht mehr.
 // Jeder Spielstart misst neu, denn Titelbild und Kamera kosten verschieden viel. Laden und Aufwachen zaehlen nicht mit.
 const GUETE={k:1,n:0,fell:LAGEN,STUFEN:[[1,LAGEN],[.8,5],[.66,4],[.55,3]],t:[],bis:0,lahm:0,
